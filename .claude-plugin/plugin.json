@@ -1,6 +1,6 @@
 {
   "name": "web-studio",
-  "version": "0.2.1",
+  "version": "0.2.2",
   "description": "Generates unique 2026-grade websites: 12 OKLCH themes, 12 page structures, WebGL shader backgrounds, real refractive glass, scroll animations. Zero dependencies, accessible, tested.",
   "license": "MIT",
   "keywords": [

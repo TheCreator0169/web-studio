@@ -33,7 +33,7 @@ export function prepareAssets(brief = {}, baseDir = process.cwd(), outDir = '.',
     if (!['head', 'body'].includes(role) || !f || !f.file) continue;
     const kind = FONT[extname(f.file).toLowerCase()];
     if (!kind) { warnings.push(`unsupported font format (woff2, woff, ttf, otf): ${f.file}`); continue; }
-    const url = place(f.file, 'fonts', kind[0]); if (!url) continue;
+    const url = place(f.file, 'fonts', kind[0], `${role}-`); if (!url) continue;
     const family = String(f.family || basename(f.file, extname(f.file))).replace(/[^\w \-]/g, '').trim() || 'Custom';
     const weight = /^[1-9]\d{2}( [1-9]\d{2})?$/.test(String(f.weight)) ? String(f.weight) : '400';
     fonts.push({ role, family, url, fmt: kind[1], weight, preload: !single && kind[1] === 'woff2' });

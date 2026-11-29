@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.2.2
+- Fixes: the command line also runs when the script path goes through a symlink (macOS `/tmp`); head and body fonts with the same file name no longer overwrite each other.
+
 ## 0.2.1
 - Fixes: the command line now runs on macOS and Linux; unknown `--theme` / `--structure` ids and a missing `--brief` file are errors instead of silent fallbacks; `--single false` no longer enables single mode; photos with the same file name no longer overwrite each other.
 

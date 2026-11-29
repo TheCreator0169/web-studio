@@ -1,6 +1,6 @@
 // Generator: node generator/build.mjs --out <folder> [--seed N] [--theme id] [--structure id] [--brief brief.json] [--split chars|words]
 // Same seed = same site. Without options, the seed draws theme × structure × shader × motion personality.
-import { mkdirSync, writeFileSync, readFileSync, cpSync } from 'node:fs';
+import { mkdirSync, writeFileSync, readFileSync, cpSync, realpathSync } from 'node:fs';
 import { dirname, join, resolve as rp } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { THEMES, THEME_BY_ID } from './themes.mjs';
@@ -77,7 +77,7 @@ export function write(outDir, opts) {
   return meta;
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+if (process.argv[1] && import.meta.url === pathToFileURL(realpathSync(process.argv[1])).href) {
   const a = Object.fromEntries(process.argv.slice(2).reduce((m, x, i, arr) => (x.startsWith('--') ? [...m, [x.slice(2), arr[i + 1]]] : m), []));
   if (!a.out) { console.error('usage: node build.mjs --out <folder> [--seed N] [--theme id] [--structure id] [--brief file.json] [--single true]'); process.exit(2); }
   try {
