@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.3.4
+- Big titles no longer cut letters: the reveal mask clips only vertically, so glyphs can overhang sideways, and descenders (g, y) keep room.
+
 ## 0.3.3
 - Big titles are never broken in the middle of a word: a word stays on one line and the title shrinks until its longest word fits its column.
 

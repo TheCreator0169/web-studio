@@ -42,10 +42,10 @@
 .ws-js [data-scroll~="reveal"][data-reveal="right"] { --rv: ws-rv-right; } .ws-js [data-scroll~="reveal"][data-reveal="scale"] { --rv: ws-rv-scale; }
 
 /* ---------- split text ---------- */
-.ws-split .ws-w { white-space: nowrap; display: inline-block; overflow: clip; vertical-align: top; padding-bottom: .12em; margin-bottom: -.12em; }
-.ws-split .ws-c { display: inline-block; transform: translate3d(0, 105%, 0); }
+.ws-split .ws-w { white-space: nowrap; display: inline-block; overflow-x: visible; overflow-y: clip; vertical-align: top; padding: .1em 0 .25em; margin: -.1em 0 -.25em; } /* the mask clips only vertically: glyphs may overhang sideways, and descenders (g, y) and tall caps keep room */
+.ws-split .ws-c { display: inline-block; transform: translate3d(0, 140%, 0); }
 .ws-js .ws-split.ws-in .ws-c { animation: ws-char var(--ws-dur, .9s) var(--ws-ease, cubic-bezier(.22, 1, .36, 1)) both; animation-delay: calc(var(--i) * var(--ws-stagger, 22ms) + var(--d, 0s)); }
-@keyframes ws-char { from { transform: translate3d(0, 105%, 0); } to { transform: none; } }
+@keyframes ws-char { from { transform: translate3d(0, 140%, 0); } to { transform: none; } }
 .ws-fill .ws-fw { color: color-mix(in srgb, currentColor 22%, transparent); transition: color .35s; }
 .ws-fill .ws-fw.on { color: currentColor; }
 
