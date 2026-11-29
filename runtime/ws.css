@@ -104,3 +104,6 @@
 
 /* fallback: a flat palette background until the shader is drawn (and without JS) */
 [data-fx~="shader"] { background-color: var(--ws-c1, #111); }
+
+/* room under the footer for the fixed pause button (44 px + 12 px margins), so it never covers the last link */
+.ws-has-pause .foot { padding-bottom: calc(36px + 68px); }

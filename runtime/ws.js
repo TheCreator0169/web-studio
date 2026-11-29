@@ -19,6 +19,7 @@ function pauseButton() {
   b.addEventListener('click', () => { const on = !root.hasAttribute('data-ws-reduce'); root.toggleAttribute('data-ws-reduce', on); b.setAttribute('aria-pressed', String(on)); b.textContent = on ? 'Resume animations' : 'Pause animations'; try { localStorage.setItem('ws-pause', on ? '1' : '0'); } catch (e) { /* storage unavailable */ } });
   try { if (localStorage.getItem('ws-pause') === '1' && !prefs.reducedMotion) { root.setAttribute('data-ws-reduce', ''); b.setAttribute('aria-pressed', 'true'); b.textContent = 'Resume animations'; } } catch (e) { /* ignore */ }
   document.body.append(b);
+  root.classList.add('ws-has-pause');
 }
 
 export function init() {

@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.2
+- The four plates in the catalog structure each get their own technical drawing (they were identical), with room above the caption and no gradient pinch.
+- The pause button no longer covers the footer's "Back to top" link at the end of a page.
+
 ## 0.3.1
 - Fix: `write()` called without a brief crashed (broke the GitHub Pages build).
 
