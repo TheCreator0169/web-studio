@@ -11,6 +11,8 @@ Plugin Claude Code qui génère des **sites web uniques** : chaque site est la c
 
 ## Aperçus
 
+**Exemples en ligne : https://thecreator0169.github.io/web-studio/** (quatre pages autonomes, reconstruites à chaque envoi sur `main` par `.github/workflows/pages.yml` ; en local : `node tests/build-pages.mjs`).
+
 Début de page de quatre combinaisons générées avec les textes d'exemple (1280 px, Chromium ; captures statiques : le mouvement et le défilement ne s'y voient pas).
 
 | | |
