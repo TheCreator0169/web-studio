@@ -5,6 +5,8 @@ const SANS = 'system-ui,"Segoe UI Variable Text","Segoe UI",Roboto,Helvetica,Ari
 const MONO = 'ui-monospace,"JetBrains Mono","SFMono-Regular",Menlo,Consolas,monospace';
 const COND = '"Arial Narrow","Franklin Gothic Medium",Impact,Haettenschweiler,sans-serif';
 const ROUND = 'ui-rounded,"SF Pro Rounded","Hiragino Maru Gothic ProN",Quicksand,"Segoe UI",system-ui,sans-serif';
+// Bundled OFL fonts (fonts/), one per stack. Used when a brief sets `fonts: "bundled"`.
+export const BUNDLED = new Map([[SERIF, ['SourceSerif4.woff2', 'Source Serif 4', '200 900']], [SANS, ['Inter.woff2', 'Inter', '100 900']], [MONO, ['JetBrainsMono.woff2', 'JetBrains Mono', '100 800']], [COND, ['BarlowCondensed-700.woff2', 'Barlow Condensed', '700']], [ROUND, ['Nunito.woff2', 'Nunito', '200 1000']]]);
 export const THEMES = [
   { id: 'obsidian', name: 'Obsidian', mode: 'dark', use: 'luxury, hotel, watchmaking',
     bg: [.14, .005, 80], fg: [.97, .01, 85], muted: [.76, .012, 85], accent: [.78, .10, 82], onAccent: [.17, .02, 80],

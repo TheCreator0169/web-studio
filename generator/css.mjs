@@ -48,6 +48,7 @@ h1,h2,h3,p,figure,blockquote,dl,dd,ol,ul{margin:0}ul,ol{padding:0;list-style:non
 .nav b{font:var(--hw) 1.05rem var(--f-head);letter-spacing:var(--ht);text-transform:var(--hc)}.nav nav{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}
 .nav a{padding:0 14px;border-radius:999px;text-decoration:none;font-size:15px;min-height:44px;display:inline-flex;align-items:center;white-space:nowrap}.nav a:hover{background:rgb(var(--fg-rgb)/.1)}
 .nav.ws-glass a{color:var(--gf)}.nav.ws-glass b{color:var(--gf)}
+.menu>summary{display:none;list-style:none;cursor:pointer;min-height:44px;padding:0 16px;border-radius:999px;font-size:15px;align-items:center}.menu>summary::-webkit-details-marker{display:none}.nav.ws-glass summary{color:var(--gf)}
 /* heroes */
 .hero{min-height:92svh;display:grid;grid-template-columns:minmax(0,1fr);align-content:center;padding-top:clamp(120px,18vh,200px)}.hero>*{min-width:0}
 .scrollhint{position:absolute;left:var(--pad);bottom:var(--pad);display:none}@media(min-width:900px){.scrollhint{display:block}}
@@ -119,5 +120,6 @@ h1,h2,h3,p,figure,blockquote,dl,dd,ol,ul{margin:0}ul,ol{padding:0;list-style:non
 .pl{margin:0 0 24px;border:var(--bw) solid var(--bc);border-radius:var(--r);overflow:hidden;position:relative;isolation:isolate;color:var(--fg)}.pl svg{width:100%;display:block;color:var(--fg);opacity:.7}.pl figcaption{padding:14px 18px;background:var(--bg);border-top:var(--bw) solid var(--bc);font-size:15px}
 /* grain (relevant themes): on hero flats only */
 .grain .hero.bg-0::after,.grain .hero:not(.ws-region)::after{content:"";position:absolute;inset:0;pointer-events:none;opacity:.07;mix-blend-mode:multiply;background:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>")}
-@media(max-width:640px){.hero-split .media{aspect-ratio:auto}.pill .nav b{display:none}}
+@media(max-width:640px){.hero-split .media{aspect-ratio:auto}.pill .nav b{display:none}
+.menu.on{position:relative;margin-left:auto}.menu.on>summary{display:inline-flex}.menu.on nav{position:absolute;right:0;top:calc(100% + 8px);flex-direction:column;gap:2px;overflow:visible;min-width:200px;padding:8px;border-radius:20px;background:var(--surface);border:var(--bw) solid var(--bc);box-shadow:0 12px 32px rgb(0 0 0/.25);z-index:40}.nav .menu.on nav a{color:var(--fg)}}
 `;

@@ -47,7 +47,6 @@ This file is the project's memory: tick the phases as they are done.
 - Remaining: aesthetics of the text zone over the dither, no smoothness measurement on other hardware.
 
 ## Still open
-- Firefox, Safari and a real phone: untested.
-- Photos in heroes and showreel, srcset/resizing, per-sector text pools, mobile menu, several languages from one brief.
-- Bundled OFL fonts (needs permission to download).
+- Firefox, Safari and a real phone: untested (checklist in docs/TESTING.md).
+- Photos in heroes and showreel, srcset/resizing, several languages from one brief.
 - Text zone over the dither, and smoothness on other hardware.

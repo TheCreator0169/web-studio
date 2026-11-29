@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.3.0
+- Phone menu: under 641 px the nav links collapse into a **Menu** button (links stay a plain row without JavaScript; Escape closes it).
+- `brief.sector` (`studio`, `restaurant`, `shop`, `software`, `wellness`) picks sample texts that fit the business. They are still flagged as samples.
+- `brief.fonts: "bundled"` uses five open-licence fonts shipped in `fonts/` (SIL OFL 1.1), one per theme style.
+- `tests/audit.js` is copied into a site only with `--audit true`; `--single` and `--audit` accept only `true` or `false`.
+- `docs/TESTING.md`: checklist for phones, Firefox and Safari.
+
 ## 0.2.2
 - Fixes: the command line also runs when the script path goes through a symlink (macOS `/tmp`); head and body fonts with the same file name no longer overwrite each other.
 

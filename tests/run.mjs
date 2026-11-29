@@ -5,7 +5,8 @@ import { tmpdir } from 'node:os';
 import { prepareAssets } from '../generator/assets.mjs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { THEMES } from '../generator/themes.mjs';
+import { THEMES, BUNDLED } from '../generator/themes.mjs';
+import { write } from '../generator/build.mjs';
 import { STRUCTURES } from '../generator/structures.mjs';
 import { compose } from '../generator/build.mjs';
 import { check } from '../generator/validate.mjs';
@@ -87,5 +88,28 @@ group('command line and ids', () => {
   const o = join(d, 'out'); const { brief } = prepareAssets({ images: [{ src: 'x/p.svg', alt: 'a' }, { src: 'y/p.svg', alt: 'b' }] }, d, o, false);
   ok(brief.images.length === 2 && brief.images[0].src !== brief.images[1].src, 'same-name photos get distinct files');
   rmSync(d, { recursive: true, force: true });
+});
+group('bundled fonts', () => {
+  ok([...BUNDLED.values()].every(([f]) => existsSync(join(ROOT, 'fonts', f)) && readFileSync(join(ROOT, 'fonts', f)).subarray(0, 4).toString() === 'wOF2'), 'every bundled file exists and is a woff2');
+  ok(THEMES.every((t) => BUNDLED.has(t.head) && BUNDLED.has(t.body)), 'every theme stack has a bundled font');
+  const d = mkdtempSync(join(tmpdir(), 'ws-fonts-'));
+  write(join(d, 's'), { seed: 1, theme: 'frost', structure: 'gallery', brief: { fonts: 'bundled' }, single: true });
+  const h = readFileSync(join(d, 's', 'index.html'), 'utf8');
+  ok(/@font-face\{font-family:"Inter"[^}]*data:font\/woff2;base64,/.test(h) && /--f-head:"Inter",/.test(h), 'single: Inter inlined for frost');
+  ok((h.match(/@font-face/g) || []).length === 1, 'head and body share one @font-face');
+  write(join(d, 'm'), { seed: 1, theme: 'earth', structure: 'gallery', brief: { fonts: 'bundled' } });
+  ok(existsSync(join(d, 'm', 'fonts', 'head-SourceSerif4.woff2')) && existsSync(join(d, 'm', 'fonts', 'body-Inter.woff2')), 'multi-file: fonts copied');
+  let threw = false; try { write(join(d, 'x'), { seed: 1, brief: { fonts: 'nope' } }); } catch { threw = true; }
+  ok(threw, 'unknown fonts value throws');
+  rmSync(d, { recursive: true, force: true });
+});
+group('sectors and phone menu', () => {
+  for (const sector of ['studio', 'restaurant', 'shop', 'software', 'wellness']) {
+    const h = compose({ seed: 3, theme: 'frost', structure: 'bento', brief: { sector } }).html;
+    ok(/Sample text: /.test(h) && !/First strength/.test(h), `${sector}: sector texts, flagged as samples`);
+  }
+  let threw = false; try { compose({ seed: 1, brief: { sector: 'nope' } }); } catch { threw = true; }
+  ok(threw, 'unknown sector throws');
+  ok(/<details class="menu" open><summary>Menu<\/summary><nav aria-label="Main">/.test(compose({ seed: 1, theme: 'frost', structure: 'bento' }).html), 'nav is wrapped in the phone menu');
 });
 console.log(fails ? `FAILED: ${fails}` : 'ALL PASS'); process.exit(fails ? 1 : 0);
