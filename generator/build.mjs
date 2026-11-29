@@ -73,7 +73,7 @@ function bundledFonts(seed, theme) {
 /** Writes the site: index.html + a copy of the runtime and the audit bench (self-contained, served over http). */
 export function write(outDir, opts) {
   mkdirSync(outDir, { recursive: true });
-  let brief = opts.brief;
+  let brief = opts.brief || {};
   if (brief.fonts === 'bundled') brief = { ...brief, fonts: bundledFonts(opts.seed, opts.theme) };
   else if (typeof brief.fonts === 'string') throw new Error('brief.fonts must be "bundled" or an object');
   const prep = prepareAssets(brief, opts.baseDir, outDir, opts.single);

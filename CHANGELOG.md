@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.3.1
+- Fix: `write()` called without a brief crashed (broke the GitHub Pages build).
+
 ## 0.3.0
 - Phone menu: under 641 px the nav links collapse into a **Menu** button (links stay a plain row without JavaScript; Escape closes it).
 - `brief.sector` (`studio`, `restaurant`, `shop`, `software`, `wellness`) picks sample texts that fit the business. They are still flagged as samples.

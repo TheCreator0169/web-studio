@@ -99,6 +99,8 @@ group('bundled fonts', () => {
   ok((h.match(/@font-face/g) || []).length === 1, 'head and body share one @font-face');
   write(join(d, 'm'), { seed: 1, theme: 'earth', structure: 'gallery', brief: { fonts: 'bundled' } });
   ok(existsSync(join(d, 'm', 'fonts', 'head-SourceSerif4.woff2')) && existsSync(join(d, 'm', 'fonts', 'body-Inter.woff2')), 'multi-file: fonts copied');
+  write(join(d, 'nb'), { seed: 1, theme: 'frost', structure: 'gallery', single: true });
+  ok(existsSync(join(d, 'nb', 'index.html')), 'write() works without a brief');
   let threw = false; try { write(join(d, 'x'), { seed: 1, brief: { fonts: 'nope' } }); } catch { threw = true; }
   ok(threw, 'unknown fonts value throws');
   rmSync(d, { recursive: true, force: true });
