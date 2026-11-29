@@ -9,6 +9,17 @@ Plugin Claude Code qui génère des **sites web uniques** : chaque site est la c
 - **Mouvement** : récit épinglé, galerie horizontale, révélations, texte découpé, bandeaux liés à la vitesse de scroll, pile de cartes, compteurs, boutons magnétiques. Le scroll natif n'est jamais détourné.
 - **Accessible** : contenu lisible sans JavaScript et en mouvement réduit, bouton « Pause des animations », focus visible.
 
+## Aperçus
+
+Début de page de quatre combinaisons générées avec les textes d'exemple (1280 px, Chromium ; captures statiques : le mouvement et le défilement ne s'y voient pas).
+
+| | |
+|---|---|
+| ![Obsidienne × immersif : fond shader blobs 3D, panneau de verre réfractif](docs/img/obsidienne-immersif.jpg)<br>obsidienne × immersif (graine 11) | ![Givre × bento : maquette d'interface sur fond aurore](docs/img/givre-bento.jpg)<br>givre × bento (graine 5) |
+| ![Terre × galerie : titre éditorial serif sur fond crème](docs/img/terre-galerie.jpg)<br>terre × galerie (graine 4) | ![Blueprint × catalogue : titre en capitales sur fond bleu nuit](docs/img/blueprint-catalogue.jpg)<br>blueprint × catalogue (graine 3) |
+
+Reproduire : `node generator/build.mjs --out mon-site --seed 11 --theme obsidienne --structure immersif`.
+
 ## Installer (local)
 
 ```
