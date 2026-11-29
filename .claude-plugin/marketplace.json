@@ -1,0 +1,17 @@
+{
+  "name": "web-studio-local",
+  "owner": {
+    "name": "web-studio"
+  },
+  "plugins": [
+    {
+      "name": "web-studio",
+      "source": "./",
+      "description": "Générateur de sites web uniques (thèmes × structures × shaders × mouvement).",
+      "author": {
+        "name": "web-studio contributors"
+      }
+    }
+  ],
+  "description": "Marketplace locale du plugin web-studio."
+}

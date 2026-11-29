@@ -1,0 +1,106 @@
+/* web-studio runtime — ws.css
+ * Styles du runtime : régions shader, verre, révélations, scènes épinglées, galerie horizontale,
+ * marquee, texte découpé, projecteur / inclinaison / bordure animée.
+ * Règle d'or : TOUT contenu reste visible et lisible sans JS et en mouvement réduit. */
+@property --ws-angle { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
+
+/* ---------- régions shader ---------- */
+.ws-region { position: relative; isolation: isolate; overflow: clip; }
+.ws-gl { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1; pointer-events: none; display: block; }
+.ws-nogl { background: var(--ws-fallback, linear-gradient(135deg, var(--ws-c0, #101820), var(--ws-c1, #2a4d69) 55%, var(--ws-c2, #4b86b4))); }
+
+/* ---------- verre ---------- */
+/* Repli CSS : vrai verre translucide (flou + saturation + liseré), sans voile opaque. Le contraste du texte est
+   obtenu en assombrissant ce qui est derrière (brightness), pas en peignant un fond plein. */
+.ws-glass {
+  --g-tint: 255 255 255;
+  background: linear-gradient(135deg, rgb(var(--g-tint) / .14), rgb(var(--g-tint) / .04));
+  -webkit-backdrop-filter: blur(24px) saturate(1.7) brightness(.62);
+  backdrop-filter: blur(24px) saturate(1.7) brightness(.62);
+  border: 1px solid rgb(var(--g-tint) / .22);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / .38), inset 0 -1px 0 rgb(0 0 0 / .25), 0 24px 60px rgb(0 0 0 / .28);
+}
+.ws-glass[data-glass-text="dark"] { --g-tint: 255 255 255; -webkit-backdrop-filter: blur(24px) saturate(1.5) brightness(1.5); backdrop-filter: blur(24px) saturate(1.5) brightness(1.5); }
+/* Quand le shader dessine le verre lui-même : le panneau est transparent, le shader fournit réfraction + liseré */
+.ws-glass-gl { background: none !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; border: 0 !important; box-shadow: none !important; position: relative; }
+.ws-opaque .ws-glass, .ws-opaque .ws-glass-gl { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; background: var(--ws-panel-solid, #0d0f14) !important; border: 1px solid rgb(255 255 255 / .25) !important; }
+@media (prefers-contrast: more) { .ws-glass, .ws-glass-gl { background: var(--ws-panel-solid, #0d0f14) !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; border: 2px solid currentColor !important; } }
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) { .ws-glass { background: var(--ws-panel-solid, #0d0f14); } }
+
+/* ---------- révélations ---------- */
+@keyframes ws-rv-up { from { opacity: 0; transform: translate3d(0, 36px, 0); } to { opacity: 1; transform: none; } }
+@keyframes ws-rv-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes ws-rv-blur { from { opacity: 0; filter: blur(14px); transform: scale(.98); } to { opacity: 1; filter: none; transform: none; } }
+@keyframes ws-rv-clip { from { clip-path: inset(0 0 100% 0); opacity: .01; } to { clip-path: inset(0); opacity: 1; } }
+@keyframes ws-rv-left { from { opacity: 0; transform: translate3d(-48px, 0, 0); } to { opacity: 1; transform: none; } }
+@keyframes ws-rv-right { from { opacity: 0; transform: translate3d(48px, 0, 0); } to { opacity: 1; transform: none; } }
+@keyframes ws-rv-scale { from { opacity: 0; transform: scale(.88); } to { opacity: 1; transform: none; } }
+.ws-js [data-scroll~="reveal"] { opacity: 0; }
+.ws-js [data-scroll~="reveal"].ws-in { opacity: 1; animation: var(--rv, ws-rv-up) var(--ws-dur, .9s) var(--ws-ease, cubic-bezier(.22, 1, .36, 1)) both; animation-delay: var(--d, 0s); }
+.ws-js [data-scroll~="reveal"][data-reveal="fade"] { --rv: ws-rv-fade; } .ws-js [data-scroll~="reveal"][data-reveal="blur"] { --rv: ws-rv-blur; }
+.ws-js [data-scroll~="reveal"][data-reveal="clip"] { --rv: ws-rv-clip; } .ws-js [data-scroll~="reveal"][data-reveal="left"] { --rv: ws-rv-left; }
+.ws-js [data-scroll~="reveal"][data-reveal="right"] { --rv: ws-rv-right; } .ws-js [data-scroll~="reveal"][data-reveal="scale"] { --rv: ws-rv-scale; }
+
+/* ---------- texte découpé ---------- */
+.ws-split .ws-w { display: inline-block; overflow: clip; vertical-align: top; padding-bottom: .12em; margin-bottom: -.12em; }
+.ws-split .ws-c { display: inline-block; transform: translate3d(0, 105%, 0); }
+.ws-js .ws-split.ws-in .ws-c { animation: ws-char var(--ws-dur, .9s) var(--ws-ease, cubic-bezier(.22, 1, .36, 1)) both; animation-delay: calc(var(--i) * var(--ws-stagger, 22ms) + var(--d, 0s)); }
+@keyframes ws-char { from { transform: translate3d(0, 105%, 0); } to { transform: none; } }
+.ws-fill .ws-fw { color: color-mix(in srgb, currentColor 22%, transparent); transition: color .35s; }
+.ws-fill .ws-fw.on { color: currentColor; }
+
+/* ---------- scène épinglée (récit au scroll) ---------- */
+.ws-pin { position: relative; }
+.ws-pin-stage { position: relative; display: block; }
+.ws-step { margin-block: 1.5rem; }
+.ws-js .ws-pin { height: calc(var(--steps, 3) * 100svh); }
+.ws-js .ws-pin-stage { position: sticky; top: 0; height: 100svh; overflow: clip; display: grid; }
+.ws-js .ws-step { grid-area: 1 / 1; margin: 0; opacity: 0; transform: translate3d(0, 24px, 0); transition: opacity .6s, transform .6s; pointer-events: none; }
+.ws-js .ws-step.on { opacity: 1; transform: none; pointer-events: auto; }
+.ws-pin-bar { position: absolute; left: 0; bottom: 0; height: 3px; width: 100%; transform-origin: 0 50%; transform: scaleX(var(--p, 0)); background: var(--ws-accent, currentColor); }
+
+/* ---------- galerie horizontale pilotée par le scroll ---------- */
+.ws-hs { position: relative; }
+.ws-hs-stage { position: relative; }
+.ws-hs-track { display: flex; gap: var(--ws-hs-gap, 2rem); padding-inline: var(--ws-hs-pad, 6vw); overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 1rem; }
+.ws-hs-track > * { scroll-snap-align: start; }
+.ws-js .ws-hs { height: var(--ws-hs-h, 300vh); }
+.ws-js .ws-hs-stage { position: sticky; top: 0; height: 100svh; overflow: clip; display: flex; align-items: center; }
+.ws-js .ws-hs-track { overflow: visible; scroll-snap-type: none; padding-bottom: 0; will-change: transform; transform: translate3d(calc(var(--p, 0) * var(--dist, 0) * -1px), 0, 0); }
+.ws-hs-track > * { flex: 0 0 var(--ws-hs-w, min(78vw, 560px)); }
+
+/* ---------- marquee ---------- */
+.ws-mq { overflow: clip; white-space: nowrap; }
+.ws-mq-track { display: inline-flex; will-change: transform; }
+.ws-mq-track > * { padding-inline: var(--ws-mq-gap, 2rem); }
+
+/* ---------- pile de cartes ---------- */
+.ws-stack > * { position: sticky; top: calc(5.5rem + var(--i, 0) * 1.1rem); transform-origin: 50% 0; transform: scale(var(--s, 1)); }
+
+/* ---------- pointeur : projecteur, inclinaison, magnétique, bordure animée ---------- */
+[data-fx~="spot"] { position: relative; }
+[data-fx~="spot"]::before { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; opacity: 0; transition: opacity .3s;
+  background: radial-gradient(260px circle at var(--mx, 50%) var(--my, 50%), rgb(255 255 255 / .14), transparent 62%); }
+[data-fx~="spot"].ws-hover::before { opacity: 1; }
+[data-fx~="tilt"] { transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); transition: transform .25s cubic-bezier(.22, 1, .36, 1); will-change: transform; }
+[data-fx~="magnetic"] { transition: transform .3s cubic-bezier(.22, 1, .36, 1); }
+[data-fx~="border"] { position: relative; --ws-angle: 0deg; }
+[data-fx~="border"]::after { content: ""; position: absolute; inset: 0; border-radius: inherit; padding: 1px; pointer-events: none;
+  background: conic-gradient(from var(--ws-angle), transparent 0 60%, var(--ws-accent, #fff) 80%, transparent 100%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude; animation: ws-spin 6s linear infinite; }
+@keyframes ws-spin { to { --ws-angle: 360deg; } }
+
+/* ---------- mouvement réduit / sans JS : tout reste visible et statique ---------- */
+.ws-reduce [data-scroll~="reveal"], .ws-reduce .ws-split .ws-c, .ws-reduce .ws-step { opacity: 1 !important; transform: none !important; animation: none !important; clip-path: none !important; filter: none !important; transition: none !important; }
+.ws-reduce .ws-split .ws-c { transform: none !important; }
+.ws-reduce.ws-js .ws-pin { height: auto; } .ws-reduce.ws-js .ws-pin-stage { position: relative; height: auto; display: block; overflow: visible; }
+.ws-reduce.ws-js .ws-step { display: block; margin-block: 2rem; pointer-events: auto; } .ws-reduce .ws-pin-bar { display: none; }
+.ws-reduce.ws-js .ws-hs { height: auto; } .ws-reduce.ws-js .ws-hs-stage { position: relative; height: auto; overflow: visible; display: block; }
+.ws-reduce.ws-js .ws-hs-track { transform: none; overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 1rem; }
+.ws-reduce .ws-stack > * { position: static; transform: none; } .ws-reduce [data-fx~="tilt"], .ws-reduce [data-fx~="magnetic"] { transform: none; }
+.ws-reduce [data-fx~="border"]::after { animation: none; } .ws-reduce .ws-mq-track { transform: none !important; }
+.ws-reduce .ws-fill .ws-fw { color: currentColor; }
+@media (hover: none) { [data-fx~="spot"]::before { display: none; } [data-fx~="tilt"] { transform: none; } }
+
+/* repli : un fond uni de la palette tant que le shader n'est pas dessiné (et sans JS) */
+[data-fx~="shader"] { background-color: var(--ws-c1, #111); }
