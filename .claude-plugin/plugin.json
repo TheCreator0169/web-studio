@@ -1,6 +1,6 @@
 {
   "name": "web-studio",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Génère des sites web 2026 uniques : 12 thèmes OKLCH, 12 structures de page, fonds shader WebGL, vrai verre réfractif, animations au scroll. Zéro dépendance, accessible, testé.",
   "license": "MIT",
   "keywords": [

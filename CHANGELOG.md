@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.1.1
+- Icône du plugin (`.claude-plugin/icon.png`, générée par `tests/make-icon.mjs`) ; la validation stricte ne signale plus aucun avertissement.
+
 ## 0.1.0
 - Runtime sans dépendance : contexte WebGL partagé, 7 shaders, verre réfractif, scroll, pointeur, texte.
 - Générateur à graine : 12 thèmes OKLCH validés, 12 structures, ~28 sections, mode `--single`.
