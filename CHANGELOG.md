@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.3.3
+- Big titles are never broken in the middle of a word: a word stays on one line and the title shrinks until its longest word fits its column.
+
 ## 0.3.2
 - The four plates in the catalog structure each get their own technical drawing (they were identical), with room above the caption and no gradient pinch.
 - The pause button no longer covers the footer's "Back to top" link at the end of a page.

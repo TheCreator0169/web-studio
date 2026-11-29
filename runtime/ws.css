@@ -42,7 +42,7 @@
 .ws-js [data-scroll~="reveal"][data-reveal="right"] { --rv: ws-rv-right; } .ws-js [data-scroll~="reveal"][data-reveal="scale"] { --rv: ws-rv-scale; }
 
 /* ---------- split text ---------- */
-.ws-split .ws-w { display: inline-block; overflow: clip; vertical-align: top; padding-bottom: .12em; margin-bottom: -.12em; }
+.ws-split .ws-w { white-space: nowrap; display: inline-block; overflow: clip; vertical-align: top; padding-bottom: .12em; margin-bottom: -.12em; }
 .ws-split .ws-c { display: inline-block; transform: translate3d(0, 105%, 0); }
 .ws-js .ws-split.ws-in .ws-c { animation: ws-char var(--ws-dur, .9s) var(--ws-ease, cubic-bezier(.22, 1, .36, 1)) both; animation-delay: calc(var(--i) * var(--ws-stagger, 22ms) + var(--d, 0s)); }
 @keyframes ws-char { from { transform: translate3d(0, 105%, 0); } to { transform: none; } }
