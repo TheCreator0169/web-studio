@@ -11,19 +11,19 @@ const REMOTE = /^https?:\/\//i;
 /** Returns { brief (images rewritten), fonts[{role,family,url,fmt,weight,preload}], warnings[] }. */
 export function prepareAssets(brief = {}, baseDir = process.cwd(), outDir = '.', single = false) {
   const warnings = [];
-  const place = (file, sub, mime) => {
+  const place = (file, sub, mime, tag = '') => {
     const abs = resolve(baseDir, file);
     if (!existsSync(abs)) { warnings.push(`file not found: ${file}`); return null; }
     if (single) return `data:${mime};base64,${readFileSync(abs).toString('base64')}`;
-    mkdirSync(join(outDir, sub), { recursive: true }); const n = basename(abs); copyFileSync(abs, join(outDir, sub, n));
+    mkdirSync(join(outDir, sub), { recursive: true }); const n = tag + basename(abs); copyFileSync(abs, join(outDir, sub, n));
     return `${sub}/${encodeURIComponent(n)}`;
   };
   const images = [];
-  for (const im of brief.images || []) {
+  for (const [i, im] of (brief.images || []).entries()) {
     if (!im || !im.src) continue;
     const mime = IMG[extname(String(im.src).split('?')[0]).toLowerCase()];
     if (!REMOTE.test(im.src) && !mime) { warnings.push(`unsupported image format: ${im.src}`); continue; }
-    const src = REMOTE.test(im.src) ? im.src : place(im.src, 'img', mime);
+    const src = REMOTE.test(im.src) ? im.src : place(im.src, 'img', mime, `${i}-`);
     if (!src) continue;
     if (im.alt === undefined) warnings.push(`image without alt (treated as decorative): ${im.src}`);
     images.push({ src, alt: im.alt || '' });

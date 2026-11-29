@@ -1,8 +1,8 @@
 // Generator: node generator/build.mjs --out <folder> [--seed N] [--theme id] [--structure id] [--brief brief.json] [--split chars|words]
 // Same seed = same site. Without options, the seed draws theme × structure × shader × motion personality.
-import { mkdirSync, writeFileSync, readFileSync, cpSync, existsSync } from 'node:fs';
+import { mkdirSync, writeFileSync, readFileSync, cpSync } from 'node:fs';
 import { dirname, join, resolve as rp } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { THEMES, THEME_BY_ID } from './themes.mjs';
 import { STRUCTURES, STRUCTURE_BY_ID } from './structures.mjs';
 import { resolve } from './resolve.mjs';
@@ -24,6 +24,8 @@ const NO_BG = /class="s (hero|story|cta-s|desk)|<footer/;
 /** Composes a page. Returns { html, meta }. Pure: does not touch the disk. */
 export function compose({ seed = 1, theme, structure, brief = {}, split, single = false, fonts = [] }) {
   const rng0 = rngFrom(seed);
+  if (theme && !THEME_BY_ID[theme]) throw new Error(`unknown theme "${theme}"; valid: ${THEMES.map((x) => x.id).join(', ')}`);
+  if (structure && !STRUCTURE_BY_ID[structure]) throw new Error(`unknown structure "${structure}"; valid: ${STRUCTURES.map((x) => x.id).join(', ')}`);
   const t = THEME_BY_ID[theme] || rng0.pick(THEMES);
   // a structure that requires a shader does not combine with a theme without shaders (unless explicitly requested)
   const pool = STRUCTURES.filter((s) => !(s.needs === 'shader' && !t.shaders.length));
@@ -57,7 +59,7 @@ ${body}
 ${single ? `<script>if(!/[?&]nojs\\b/.test(location.search)){${bundleJs().replace(/<\/script>/gi, '<\\/script>')}}</script>` : `<script>if(!/[?&]nojs\\b/.test(location.search)){const s=document.createElement('script');s.type='module';s.src='runtime/ws.js';document.head.append(s)}if(/[?&]audit/.test(location.search)){const a=document.createElement('script');a.src='tests/audit.js';document.head.append(a)}</script>`}
 ${js ? `<script>${js}</script>` : ''}
 </body></html>`;
-  return { html, meta: { seed, theme: t.id, structure: st.id, shader: t.shaders.length ? [...new Set(secs.length && t.shaders.map((_, i) => ctx.shaderFor(i)))] : 'aucun', reveal: personality.reveal, split: personality.split, sections: nav.map((n) => n.id) } };
+  return { html, meta: { seed, theme: t.id, structure: st.id, shader: t.shaders.length ? [...new Set(secs.length && t.shaders.map((_, i) => ctx.shaderFor(i)))] : 'none', reveal: personality.reveal, split: personality.split, sections: nav.map((n) => n.id) } };
 }
 
 /** Writes the site: index.html + a copy of the runtime and the audit bench (self-contained, served over http). */
@@ -75,9 +77,11 @@ export function write(outDir, opts) {
   return meta;
 }
 
-if (process.argv[1] && import.meta.url === `file:///${process.argv[1].replace(/\\/g, '/')}`) {
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const a = Object.fromEntries(process.argv.slice(2).reduce((m, x, i, arr) => (x.startsWith('--') ? [...m, [x.slice(2), arr[i + 1]]] : m), []));
-  if (!a.out) { console.error('usage: node build.mjs --out <folder> [--seed N] [--theme id] [--structure id] [--brief fichier.json] [--single true]'); process.exit(2); }
-  const brief = a.brief && existsSync(a.brief) ? JSON.parse(readFileSync(a.brief, 'utf8')) : {};
-  console.log(JSON.stringify(write(a.out, { seed: Number(a.seed) || Date.now() % 100000, theme: a.theme, structure: a.structure, brief, baseDir: a.brief ? dirname(rp(a.brief)) : process.cwd(), split: a.split, single: 'single' in a }), null, 1));
+  if (!a.out) { console.error('usage: node build.mjs --out <folder> [--seed N] [--theme id] [--structure id] [--brief file.json] [--single true]'); process.exit(2); }
+  try {
+    const brief = a.brief ? JSON.parse(readFileSync(a.brief, 'utf8')) : {};
+    console.log(JSON.stringify(write(a.out, { seed: Number(a.seed) || Date.now() % 100000, theme: a.theme, structure: a.structure, brief, baseDir: a.brief ? dirname(rp(a.brief)) : process.cwd(), split: a.split, single: a.single === 'true' }), null, 1));
+  } catch (e) { console.error(`error: ${e.message}`); process.exit(2); }
 }

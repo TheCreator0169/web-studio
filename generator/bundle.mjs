@@ -1,4 +1,4 @@
-// Assemble les modules du runtime en UN script classique : la page s'ouvre alors par double-clic (file://),
+// Assembles the runtime modules into ONE classic script, so the page opens by double-click (file://),
 // where ES modules are blocked by the browser. Each module becomes a function (own scope),
 // its exports are returned in an object, its imports become a destructuring. Zero dependencies.
 import { readFileSync } from 'node:fs';

@@ -1,5 +1,6 @@
 // Browser-free tests: node tests/run.mjs  (or npm test). Exit ≠ 0 on the first failing group.
-import { readFileSync, readdirSync, existsSync, mkdtempSync, writeFileSync } from 'node:fs';
+import { readFileSync, readdirSync, existsSync, mkdtempSync, writeFileSync, mkdirSync } from 'node:fs';
+import { spawnSync } from 'node:child_process';
 import { tmpdir } from 'node:os';
 import { prepareAssets } from '../generator/assets.mjs';
 import { dirname, join } from 'node:path';
@@ -67,8 +68,24 @@ group('brief photos and fonts', () => {
 group('hostile or short brief: escaped, no crash', () => {
   const brief = { name: '<img src=x onerror=1>', lead: 'a" onload="x <b>', items: [{ k: '<script>1</script>', t: '<u>t</u>', p: 'p.' }], stats: [{ v: '<s>', l: '<em>' }] };
   for (const st of STRUCTURES) {
-    let h; try { h = compose({ seed: 2, theme: 'givre', structure: st.id, brief }).html; } catch (e) { ok(false, `${st.id}: ${e.message}`); continue; }
+    let h; try { h = compose({ seed: 2, theme: 'frost', structure: st.id, brief }).html; } catch (e) { ok(false, `${st.id}: ${e.message}`); continue; }
     ok(!/<img src=x|<script>1|<u>t|<s>|<em>|<b>"/.test(h.replace(/<(?:i|b)><\/(?:i|b)>/g, '')), `${st.id}: unescaped HTML injection`);
   }
+});
+group('command line and ids', () => {
+  const run = (...args) => spawnSync(process.execPath, [join(ROOT, 'generator', 'build.mjs'), ...args], { encoding: 'utf8' });
+  const d = mkdtempSync(join(tmpdir(), 'ws-cli-'));
+  let r = run('--out', join(d, 'a'), '--seed', '1', '--theme', 'frost', '--structure', 'gallery', '--single', 'true');
+  ok(r.status === 0 && existsSync(join(d, 'a', 'index.html')), 'CLI writes index.html');
+  ok(!/src="runtime|href="runtime/.test(readFileSync(join(d, 'a', 'index.html'), 'utf8')), '--single true inlines the runtime');
+  run('--out', join(d, 'b'), '--seed', '1', '--theme', 'frost', '--structure', 'gallery', '--single', 'false');
+  ok(existsSync(join(d, 'b', 'runtime')), '--single false keeps the runtime as files');
+  ok(run('--out', join(d, 'c'), '--theme', 'givre').status === 2, 'unknown theme is an error');
+  ok(run('--out', join(d, 'c'), '--structure', 'galerie').status === 2, 'unknown structure is an error');
+  ok(run('--out', join(d, 'c'), '--brief', join(d, 'nope.json')).status === 2, 'missing brief file is an error');
+  mkdirSync(join(d, 'x'), { recursive: true }); mkdirSync(join(d, 'y'), { recursive: true });
+  writeFileSync(join(d, 'x', 'p.svg'), '<svg xmlns="http://www.w3.org/2000/svg"/>'); writeFileSync(join(d, 'y', 'p.svg'), '<svg xmlns="http://www.w3.org/2000/svg"><g/></svg>');
+  const o = join(d, 'out'); const { brief } = prepareAssets({ images: [{ src: 'x/p.svg', alt: 'a' }, { src: 'y/p.svg', alt: 'b' }] }, d, o, false);
+  ok(brief.images.length === 2 && brief.images[0].src !== brief.images[1].src, 'same-name photos get distinct files');
 });
 console.log(fails ? `FAILED: ${fails}` : 'ALL PASS'); process.exit(fails ? 1 : 0);
