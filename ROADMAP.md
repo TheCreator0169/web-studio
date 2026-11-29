@@ -45,8 +45,3 @@ This file is the project's memory: tick the phases as they are done.
 - Glass: anti-aliased edge (1 px coverage). 3D blobs: partial-coverage edge (no more halo → surface jump).
 - Region canvases released (1 px) after 4 s off-screen, redrawn on return. `willReadFrequently` warning: came from the audit bench (reading through a scratch canvas), not from the runtime.
 - Remaining: aesthetics of the text zone over the dither, no smoothness measurement on other hardware.
-
-## Phase 8 — English ✔ (partial)
-- All user-visible text, ids (themes, structures, sections), skills and docs are in English (0.2.0). `docs/historique/` is kept as the project's working history.
-- Browser matrix re-run on 0.2.0 (1000 px: 0 failures; 375 px: 1 transient CLS failure, passed on re-run) and strict validation passes.
-- Remaining: real i18n (several languages from a single brief) is still not implemented.

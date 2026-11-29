@@ -7,10 +7,9 @@
 - Fixes: the command line now runs on macOS and Linux; unknown `--theme` / `--structure` ids and a missing `--brief` file are errors instead of silent fallbacks; `--single false` no longer enables single mode; photos with the same file name no longer overwrite each other.
 
 ## 0.2.0
-- Site text, labels, skills, documentation and demo pages are in English (`lang="en"`).
-- **Breaking**: theme ids are now `obsidian, paper, frost, console, earth, cobalt, mint, dusk, phosphor, pastel, sage, blueprint`; structure ids are `story, gallery, bento, split, cards, timeline, immersive, editorial, command, showreel, desktop, catalog`; section anchors are English too (`#story`, `#features`, `#gallery`…). Old ids are rejected with an error.
-- Audit result keys are English (`failures`, `worst`, `frames`…).
-- Counters use English number formatting (decimal point).
+- **Breaking**: theme ids are now `obsidian, paper, frost, console, earth, cobalt, mint, dusk, phosphor, pastel, sage, blueprint`; structure ids are `story, gallery, bento, split, cards, timeline, immersive, editorial, command, showreel, desktop, catalog`; section anchors were renamed too (`#story`, `#features`, `#gallery`…). Old ids are rejected with an error.
+- Audit result keys renamed (`failures`, `worst`, `frames`…).
+- Counters use a decimal point.
 - Verified: browser-free tests pass; the 142-page browser matrix at 1000 px (0 failures) and at 375 px (1 transient CLS failure on `immersive × cobalt`, passed 3/3 on re-run); `claude plugin validate --strict` passes. README screenshots were retaken.
 
 ## 0.1.1

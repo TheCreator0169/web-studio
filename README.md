@@ -55,7 +55,7 @@ node generator/validate.mjs                                              # theme
 
 ## Content
 
-`brief.json` (every key is optional): `name, kicker, headline, lead, cta1, cta2, words, items, steps, stats, quote, manifesto, faq, specs, contact, footer, images, fonts`. Without a brief, the texts are **sample texts flagged as such**: nothing is invented (prices, addresses, reviews). The default language is English (`<html lang="en">`).
+`brief.json` (every key is optional): `name, kicker, headline, lead, cta1, cta2, words, items, steps, stats, quote, manifesto, faq, specs, contact, footer, images, fonts`. Without a brief, the texts are **sample texts flagged as such**: nothing is invented (prices, addresses, reviews).
 
 ### Photos and fonts (yours)
 
