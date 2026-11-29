@@ -1,65 +1,65 @@
 ---
 name: review-design-md
-description: Auditer une page ou un composant web par rapport à son DESIGN.md (couleurs, typographie, composants, espacements, ombres, responsive, motion, accessibilité) et lister les écarts classés par gravité avec la correction. À utiliser quand l'utilisateur demande de vérifier, relire ou auditer une interface contre son DESIGN.md, ou après avoir construit une page avec apply-design-md.
+description: Audit a web page or component against its DESIGN.md (colors, typography, components, spacing, shadows, responsive, motion, accessibility) and list the deviations ranked by severity with the fix. Use when the user asks to check, review or audit an interface against its DESIGN.md, or after building a page with apply-design-md.
 ---
 
-# Revue d'une interface contre son DESIGN.md
+# Review an interface against its DESIGN.md
 
-But : dire précisément **où le code s'écarte du DESIGN.md**, du plus grave au moins grave, avec la correction. On ne réécrit rien sans demande : on rapporte, puis on corrige si l'utilisateur le veut.
+Goal: say precisely **where the code deviates from the DESIGN.md**, from most to least serious, with the fix. Nothing is rewritten without a request: report first, then fix if the user wants.
 
-## 1. Entrées
+## 1. Inputs
 
-- Le `DESIGN.md` du projet (à lire en entier). S'il n'existe pas : s'arrêter et proposer `choose-design-direction`.
-- Les fichiers à auditer (HTML/CSS/JSX/Tailwind). Si non précisés, auditer les fichiers d'interface du projet.
+- The project's `DESIGN.md` (read it in full). If it does not exist: stop and suggest `choose-design-direction`.
+- The files to audit (HTML/CSS/JSX/Tailwind). If not specified, audit the project's interface files.
 
-## 2. Contrôles
+## 2. Checks
 
-Chaque contrôle compare une valeur du DESIGN.md à ce que le code fait réellement.
+Each check compares a DESIGN.md value with what the code actually does.
 
-| Domaine | À vérifier | Comment |
+| Area | What to check | How |
 |---|---|---|
-| Tokens | Aucune couleur, taille, ombre ou durée en dur hors du bloc de tokens | rechercher les hex, `rgb(`, `px` de police, `ms` hors variables |
-| Couleurs | Un rôle = un token ; accent utilisé comme le fichier le dit | comparer aux hex de la section Palette |
-| Typo | Familles, échelle, graisses, interlignage | comparer à la section Typographie |
-| Composants | Chaque état décrit existe : hover, focus, active, disabled, erreur | lire les règles de chaque composant |
-| Layout | Échelle d'espacement, largeur max, gouttières, rayons | valeurs hors échelle = écart |
-| Profondeur | Ombres limitées à celles décrites | |
-| Do's/Don'ts | Chaque interdit est respecté | contrôle ligne par ligne, c'est le plus important |
-| Responsive | Breakpoints, repli des colonnes, cibles tactiles ≥ valeur du fichier | |
-| Motion | Durées/easings du fichier, seulement `transform` et `opacity`, pas de `transition: all`, `prefers-reduced-motion` géré | |
-| Accessibilité | Contraste AA, focus visible, ordre du clavier, texte alternatif | calculer les contrastes des paires texte/fond |
-| Effets visuels | effets permis par la section 11, un seul animé, texte sur effet dans un panneau (contraste calculé sur le pire cas), pause hors écran, mouvement réduit, repli sans WebGL | lire le code des effets, mesurer à deux largeurs, simuler le mouvement réduit |
+| Tokens | No hard-coded color, size, shadow or duration outside the token block | search for hex, `rgb(`, font `px`, `ms` outside variables |
+| Colors | One role = one token; accent used as the file says | compare with the Palette section's hex values |
+| Type | Families, scale, weights, line height | compare with the Typography section |
+| Components | Every described state exists: hover, focus, active, disabled, error | read each component's rules |
+| Layout | Spacing scale, max width, gutters, radii | off-scale values = deviation |
+| Depth | Shadows limited to those described | |
+| Do's/Don'ts | Every prohibition is respected | line-by-line check, this is the most important |
+| Responsive | Breakpoints, column fallback, touch targets ≥ the file's value | |
+| Motion | The file's durations/easings, only `transform` and `opacity`, no `transition: all`, `prefers-reduced-motion` handled | |
+| Accessibility | AA contrast, visible focus, keyboard order, alt text | compute the contrast of text/background pairs |
+| Visual effects | effects allowed by section 11, only one animated, text over an effect inside a panel (contrast computed on the worst case), pause off-screen, reduced motion, fallback without WebGL | read the effects' code, measure at two widths, simulate reduced motion |
 
-Ne pas affirmer qu'un rendu est correct sans l'avoir vu : si la page n'a pas pu être rendue, le dire et limiter la revue à la lecture du code.
+Do not claim a rendering is correct without having seen it: if the page could not be rendered, say so and limit the review to reading the code.
 
-## 3. Gravité
+## 3. Severity
 
-- **Bloquant** : interdit du DESIGN.md enfreint, contraste sous AA, focus supprimé, animation sans gestion du mouvement réduit.
-- **Important** : valeur en dur qui diverge du token, état manquant, breakpoint absent.
-- **Mineur** : écart d'un cran dans l'échelle, nommage, doublon.
+- **Blocking**: DESIGN.md prohibition violated, contrast below AA, focus removed, animation without reduced-motion handling.
+- **Important**: hard-coded value that diverges from the token, missing state, absent breakpoint.
+- **Minor**: one-step deviation in the scale, naming, duplicate.
 
-## 4. Format du rapport
+## 4. Report format
 
 ```
-## Verdict : conforme | écarts mineurs | non conforme
-Vérifié : <fichiers, ce qui a été rendu ou seulement lu>
+## Verdict: compliant | minor deviations | non-compliant
+Checked: <files, what was rendered or only read>
 
-### Bloquants
-1. <fichier:ligne> — attendu (DESIGN.md §N : valeur) / constaté (valeur) → correction
+### Blocking
+1. <file:line> — expected (DESIGN.md §N: value) / found (value) → fix
 
-### Importants
+### Important
 ...
-### Mineurs
+### Minor
 ...
 
-### Non vérifié
-<ce qui n'a pas pu être contrôlé et pourquoi>
+### Not checked
+<what could not be checked and why>
 ```
 
-Chaque écart cite le fichier et la ligne, la section du DESIGN.md, la valeur attendue et la valeur constatée. Pas de remarque de goût sans règle du fichier derrière.
+Each deviation cites the file and line, the DESIGN.md section, the expected value and the found value. No remark of taste without a rule from the file behind it.
 
-## 5. Après la revue
+## 5. After the review
 
-- Proposer de corriger, en commençant par les bloquants.
-- Les écarts voulus par l'utilisateur ne sont pas des erreurs : proposer de mettre à jour le DESIGN.md plutôt que le code.
-- Après correction, relancer les contrôles concernés et annoncer le nouveau verdict.
+- Offer to fix, starting with the blocking items.
+- Deviations the user wants are not errors: suggest updating the DESIGN.md rather than the code.
+- After fixing, re-run the relevant checks and announce the new verdict.

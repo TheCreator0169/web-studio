@@ -1,48 +1,52 @@
-# ROADMAP — web-studio (plugin Claude Code de création de sites 2026)
+# ROADMAP — web-studio (Claude Code plugin for building 2026-grade websites)
 
-Ce fichier est la mémoire du projet : cocher les phases au fur et à mesure.
+This file is the project's memory: tick the phases as they are done.
 
-## Décisions d'architecture (avis advisor, accepté)
-- Nouveau projet, pas un correctif des 12 vitrines : un runtime sans dépendance + des thèmes comme données + des sections composables + des recettes d'effets, combinés par une graine (seed).
-- Runtime ES modules : un seul planificateur rAF (visibilité, IntersectionObserver, mouvement réduit, onglet caché), un gouverneur de temps de trame, API déclarative `data-fx` / `data-scroll`.
-- UN canvas WebGL partagé, régions par élément (viewport/scissor) : pas un contexte par effet.
-- Vrai verre : réfraction dans le shader (rects de panneaux en uniforms, lentille SDF de rectangle arrondi) + liseré spéculaire CSS ; repli `backdrop-filter`. Contraste mesuré en pixels (`readPixels`).
-- Défilement : CSS d'abord (`animation-timeline`), repli IntersectionObserver ; jamais de détournement du défilement natif par défaut ; en mouvement réduit les scènes épinglées deviennent du contenu empilé.
-- Couche pointeur : boutons magnétiques, inclinaison, projecteur, shader réactif.
-- Aucun asset tiers. Chromium-only à signaler honnêtement.
+## Architecture decisions (advisor opinion, accepted)
+- A new project, not a patch of the 12 showcases: a dependency-free runtime + themes as data + composable sections + effect recipes, combined by a seed.
+- ES-module runtime: a single rAF scheduler (visibility, IntersectionObserver, reduced motion, hidden tab), a frame-time governor, a declarative `data-fx` / `data-scroll` API.
+- ONE shared WebGL canvas, regions per element (viewport/scissor): not one context per effect.
+- Real glass: refraction in the shader (panel rects as uniforms, rounded-rectangle SDF lens) + CSS specular rim; `backdrop-filter` fallback. Contrast measured on pixels (`readPixels`).
+- Scrolling: CSS first (`animation-timeline`), IntersectionObserver fallback; never hijack native scrolling by default; with reduced motion, pinned scenes become stacked content.
+- Pointer layer: magnetic buttons, tilt, spotlight, reactive shader.
+- No third-party assets. Chromium-only, to be flagged honestly.
 
 ## Phases
-- [x] 0. Dépôt + ROADMAP + AUDIT
-- [x] 1. Agents (recherche, design/UI, UX/a11y/perf, format plugin) → docs/historique/AUDIT.md
-- [x] 2. Runtime : scheduler, shader partagé (4+ presets dont SDF raymarché), verre réel, défilement, pointeur
-- [x] 3. Page phare + banc de test (contraste par pixels, temps de trame 3 s, nb de contextes WebGL, sans JS, mouvement réduit)
-- [x] 4. Thèmes (OKLCH validés), sections, générateur à graine — 12 thèmes, 12 structures, ~28 sections ; `node generator/build.mjs --out <dir> --seed N [--theme id] [--structure id] [--brief f.json]` ; `node generator/validate.mjs`
-- [ ] 5. Plugin : packaging, README, licence MIT, tests
+- [x] 0. Repository + ROADMAP + AUDIT
+- [x] 1. Agents (research, design/UI, UX/a11y/perf, plugin format) → docs/historique/AUDIT.md
+- [x] 2. Runtime: scheduler, shared shader (4+ presets including raymarched SDF), real glass, scrolling, pointer
+- [x] 3. Flagship page + test bench (pixel contrast, 3 s frame time, number of WebGL contexts, no JS, reduced motion)
+- [x] 4. Themes (validated OKLCH), sections, seeded generator — 12 themes, 12 structures, ~28 sections; `node generator/build.mjs --out <dir> --seed N [--theme id] [--structure id] [--brief f.json]`; `node generator/validate.mjs`
+- [ ] 5. Plugin: packaging, README, MIT license, tests
 
-## Limites connues au départ (à corriger)
-1. Le verre = teinte 80–90 % sur fond plat : ce n'est pas du verre.
-2. Contraste « pire cas » calculé à partir des hex des tokens, pas des pixels rendus.
-3. Mouvement réduit seulement simulé par une classe.
-4. Performances non mesurées.
-5. CSS mort (carrousel) livré dans des pages qui ne l'utilisent pas.
-6. Générateur et adaptation de sites = remplacements de chaînes exactes, fragiles.
-7. Aucune vraie image, que des aplats.
-8. Tous les héros = « panneau à gauche, effet à droite » ; les 11 vitrines partagent le même squelette.
-9. Skills homonymes : `~/.claude/skills` et le plugin se feraient concurrence (décider lequel est canonique).
+## Known limits at the start (to fix)
+1. The glass = an 80–90 % tint over a flat background: that is not glass.
+2. “Worst-case” contrast computed from the tokens' hex values, not from rendered pixels.
+3. Reduced motion only simulated by a class.
+4. Performance not measured.
+5. Dead CSS (carousel) shipped in pages that do not use it.
+6. Generator and site adaptation = exact string replacements, fragile.
+7. No real image, only flat colors.
+8. All heroes = “panel on the left, effect on the right”; the 11 showcases share the same skeleton.
+9. Homonymous skills: `~/.claude/skills` and the plugin would compete (decide which is canonical).
 
-## Journal
-- Runtime écrit (scheduler, presets, gl, scroll, pointer, text, ws.js, ws.css) — pas encore testé dans le navigateur.
-- Phase 2+3 terminées (flagship `examples/flagship/index.html`, audit `tests/audit.js`) : 10 tests sur 10 au vert dans le navigateur de l'app (contraste 25 textes ≥ 5,16:1 sur pixels, 1 contexte WebGL / 10 régions, trame 16,7 ms, JS 14,8 Ko gzip, CLS 0, sans JS, pause, clavier, mouvement réduit ÉMULÉ).
-- Bugs trouvés par l'audit et corrigés : SDF de pilule (rayon > demi-hauteur) ; plafond de luminance du texte sombre ; texte atténué trop sombre sur verre ; marquee sans clip ; pile de cartes sans classe ; contenu masqué sans JS.
-- Reste : phase 4 (thèmes OKLCH, sections composables, générateur à graine, 12 structures) et phase 5 (plugin, skills migrés, README, licence).
-- Phase 4 : audit ajouté `text` (contraste statique de tout le texte) et `overflow`. Défauts trouvés et corrigés par ces tests : accent utilisé comme texte < 4,5:1 (jeton `--accent-text`), cartes empilées teinte-sur-teinte, marquee qui élargissait la grille du héros (scrollWidth 5202), cible tactile du pied de page, chemin runtime du test `size`. 20 sites générés audités à 1009 px (0 échec) ; 8 à 375 px (0 échec). Non fait : polices OFL embarquées (piles système seulement), images réelles (visuels génératifs), bundle non-module pour file://.
-- Phase 5 : `claude plugin validate --strict` OK (exit 0). Matrice 142 combinaisons : 375 px = 0 échec ; 1000 px = 17 anomalies corrigées (cible tactile « N° » du tableau, témoin négatif d'audit non générique → polarité opposée). Reste : icône, polices, photos, défauts visuels, Firefox/Safari/téléphone réel.
+## Log
+- Runtime written (scheduler, presets, gl, scroll, pointer, text, ws.js, ws.css) — not yet tested in the browser.
+- Phases 2+3 done (flagship `examples/flagship/index.html`, audit `tests/audit.js`): 10 tests out of 10 green in the app's browser (contrast 25 texts ≥ 5.16:1 on pixels, 1 WebGL context / 10 regions, frame 16.7 ms, JS 14.8 KB gzip, CLS 0, no JS, pause, keyboard, reduced motion EMULATED).
+- Bugs found by the audit and fixed: pill SDF (radius > half-height); dark-text luminance ceiling; dimmed text too dark on glass; marquee without clip; card stack without class; content hidden without JS.
+- Phase 4: added audit tests `text` (static contrast of all text) and `overflow`. Defects found and fixed by these tests: accent used as text < 4.5:1 (`--accent-text` token), tone-on-tone stacked cards, marquee that widened the hero grid (scrollWidth 5202), footer touch target, runtime path of the `size` test. 20 generated sites audited at 1009 px (0 failures); 8 at 375 px (0 failures). Not done: bundled OFL fonts (system stacks only), real images (generative visuals), non-module bundle for file://.
+- Phase 5: `claude plugin validate --strict` OK (exit 0). 142-combination matrix: 375 px = 0 failures; 1000 px = 17 anomalies fixed (table “No.” touch target, audit negative control not generic → opposite polarity). Remaining: icon, fonts, photos, visual defects, Firefox/Safari/real phone.
 
-## Phase 6 — photos et polices fournies ✔ (partiel)
-- `generator/assets.mjs` : `brief.images` (galerie horizontale, grille) et `brief.fonts` (@font-face, repli sur la pile du thème), inline en `--single`.
-- Reste : photos dans les héros/showreel, srcset/redimensionnement, pools de textes par secteur, menu mobile, i18n.
+## Phase 6 — user-supplied photos and fonts ✔ (partial)
+- `generator/assets.mjs`: `brief.images` (horizontal gallery, grid) and `brief.fonts` (@font-face, fallback to the theme stack), inlined in `--single`.
+- Remaining: photos in heroes/showreel, srcset/resizing, per-sector text pools, mobile menu, i18n.
 
-## Phase 7 — défauts visuels ✔ (partiel)
-- Verre : bord anti-crénelé (couverture sur 1 px). Blobs 3D : bord en couverture partielle (plus de saut halo → surface).
-- Canvas de région libérés (1 px) après 4 s hors écran, redessinés au retour. Avertissement `willReadFrequently` : venait du banc d'audit (lecture via canvas de travail), pas du runtime.
-- Reste : esthétique de la zone de texte sur tramage, aucune mesure de fluidité sur autre matériel.
+## Phase 7 — visual defects ✔ (partial)
+- Glass: anti-aliased edge (1 px coverage). 3D blobs: partial-coverage edge (no more halo → surface jump).
+- Region canvases released (1 px) after 4 s off-screen, redrawn on return. `willReadFrequently` warning: came from the audit bench (reading through a scratch canvas), not from the runtime.
+- Remaining: aesthetics of the text zone over the dither, no smoothness measurement on other hardware.
+
+## Phase 8 — English ✔ (partial)
+- All user-visible text, ids (themes, structures, sections), skills and docs are in English (0.2.0). `docs/historique/` is kept as the project's working history.
+- Browser matrix re-run on 0.2.0 (1000 px: 0 failures; 375 px: 1 transient CLS failure, passed on re-run) and strict validation passes.
+- Remaining: real i18n (several languages from a single brief) is still not implemented.

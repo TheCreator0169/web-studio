@@ -1,44 +1,44 @@
 ---
 name: apply-design-md
-description: Construire ou corriger une interface web en respectant un DESIGN.md (format awesome-design-md, 9 sections + Motion). À utiliser quand un DESIGN.md est à la racine du projet, quand l'utilisateur dit "dans le style de <marque>", ou pour fabriquer/adapter un DESIGN.md puis générer des pages et composants fidèles à ses couleurs, typographie, composants, ombres et responsive.
+description: Build or fix a web interface while respecting a DESIGN.md (awesome-design-md format, 9 sections + Motion). Use when a DESIGN.md is at the project root, when the user says "in the style of <brand>", or to create/adapt a DESIGN.md and then generate pages and components faithful to its colors, typography, components, shadows and responsive rules.
 ---
 
-# Appliquer un DESIGN.md
+# Apply a DESIGN.md
 
-Un `DESIGN.md` est un fichier markdown qui décrit comment un site doit **ressembler** (par opposition à `AGENTS.md`, qui décrit comment le construire). Source de modèles : https://github.com/voltagent/awesome-design-md (un dossier par marque, `DESIGN.md` + `preview.html`).
+A `DESIGN.md` is a markdown file that describes how a site should **look** (as opposed to `AGENTS.md`, which describes how to build it). Template source: https://github.com/voltagent/awesome-design-md (one folder per brand, `DESIGN.md` + `preview.html`).
 
-## 1. Trouver ou obtenir le DESIGN.md
+## 1. Find or obtain the DESIGN.md
 
-1. Chercher `DESIGN.md` à la racine du projet. S'il existe, le lire en entier : c'est la loi.
-2. Sinon, si l'utilisateur cite une marque : récupérer son `DESIGN.md` depuis le dépôt ci-dessus et le copier à la racine. Dire que ces fichiers sont extraits des CSS publics des sites et n'impliquent aucun droit sur leur identité : ne pas reprendre logos, noms ni textes de la marque.
-3. Sinon, proposer 2–3 références adaptées au type de projet et attendre le choix. Si l'utilisateur veut un mélange, en écrire un nouveau (voir §4).
+1. Look for `DESIGN.md` at the project root. If it exists, read it in full: it is the law.
+2. Otherwise, if the user names a brand: fetch its `DESIGN.md` from the repository above and copy it to the root. Say that these files are extracted from the sites' public CSS and imply no right over their identity: do not reuse the brand's logos, names or texts.
+3. Otherwise, propose 2–3 references suited to the project type and wait for the choice. If the user wants a mix, write a new one (see §4).
 
-## 2. Traduire en tokens avant de coder
+## 2. Translate into tokens before coding
 
-Créer d'abord un fichier de tokens (CSS variables ou config Tailwind) à partir du DESIGN.md :
+First create a tokens file (CSS variables or Tailwind config) from the DESIGN.md:
 
-- **Couleurs** : un token par rôle sémantique (`--bg`, `--surface`, `--text`, `--accent`, `--border`…), jamais un hex en dur dans un composant. Prévoir le mode sombre si le fichier le décrit.
-- **Typo** : familles, échelle, graisses, interlignage ; polices de repli si la police de la marque est propriétaire.
-- **Espacement, rayons, ombres** : valeurs de l'échelle du fichier.
-- **Motion** : si la section Motion existe, la suivre ; sinon utiliser le skill `motion-design`.
+- **Colors**: one token per semantic role (`--bg`, `--surface`, `--text`, `--accent`, `--border`…), never a hard-coded hex in a component. Plan for dark mode if the file describes it.
+- **Type**: families, scale, weights, line height; fallback fonts if the brand font is proprietary.
+- **Spacing, radii, shadows**: values from the file's scale.
+- **Motion**: if a Motion section exists, follow it; otherwise use the `motion-design` skill.
 
-## 3. Construire
+## 3. Build
 
-- Composants dans l'ordre : boutons, champs, cartes, navigation, puis pages.
-- Chaque état décrit (hover, focus, disabled, erreur) doit exister.
-- Respecter la section **Do's and Don'ts** à la lettre ; elle prime sur le goût personnel.
-- Responsive : appliquer les breakpoints, cibles tactiles et règles de repli du fichier.
-- Accessibilité : contraste AA minimum ; si le DESIGN.md l'enfreint, garder l'esprit et signaler l'écart.
-- Utiliser la section **Agent Prompt Guide** pour les formulations clés et les références de couleur rapides.
+- Components in order: buttons, fields, cards, navigation, then pages.
+- Every described state (hover, focus, disabled, error) must exist.
+- Follow the **Do's and Don'ts** section to the letter; it outranks personal taste.
+- Responsive: apply the file's breakpoints, touch targets and fallback rules.
+- Accessibility: AA contrast at minimum; if the DESIGN.md violates it, keep the spirit and flag the gap.
+- Use the **Agent Prompt Guide** section for key phrasings and quick color references.
 
-## 4. Écrire ou adapter un DESIGN.md
+## 4. Write or adapt a DESIGN.md
 
-Sections, dans l'ordre : 1 Ambiance · 2 Palette et rôles · 3 Typographie · 4 Composants · 5 Layout · 6 Profondeur · 7 Do's/Don'ts · 8 Responsive · 9 Guide de prompts · 10 Motion (gabarit dans `motion-design`). Chaque valeur est concrète (hex, px, ms) ; pas d'adjectifs sans chiffre.
+Sections, in order: 1 Mood · 2 Palette and roles · 3 Typography · 4 Components · 5 Layout · 6 Depth · 7 Do's/Don'ts · 8 Responsive · 9 Prompt guide · 10 Motion (template in `motion-design`). Every value is concrete (hex, px, ms); no adjectives without a number.
 
-## 5. Vérifier
+## 5. Check
 
-- [ ] Aucune couleur, taille ou ombre en dur hors tokens.
-- [ ] Chaque Don't du fichier est respecté.
-- [ ] Mobile, tablette, desktop contrôlés ; mode sombre si prévu.
-- [ ] Rendu comparé à `preview.html` de la marque quand il existe.
-- [ ] Les écarts volontaires avec le DESIGN.md sont listés dans la réponse.
+- [ ] No hard-coded color, size or shadow outside tokens.
+- [ ] Every Don't in the file is respected.
+- [ ] Mobile, tablet, desktop checked; dark mode if planned.
+- [ ] Rendering compared with the brand's `preview.html` when it exists.
+- [ ] Deliberate deviations from the DESIGN.md are listed in the answer.

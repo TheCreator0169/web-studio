@@ -1,4 +1,4 @@
-// Valide les 12 thèmes : contrastes WCAG calculés. Code de sortie ≠ 0 si un seuil n'est pas tenu.
+// Validates the 12 themes: computed WCAG contrasts. Exit code ≠ 0 if a threshold is not met.
 import { THEMES } from './themes.mjs';
 import { resolve } from './resolve.mjs';
 import { contrast } from './color.mjs';
@@ -18,6 +18,6 @@ if (process.argv[1] && import.meta.url === `file:///${process.argv[1].replace(/\
     console.log(id.padEnd(11), rows.map(([n, v]) => `${n} ${v.toFixed(1)}`).join(' · '));
     for (const [n, v, min] of rows) if (v < min) { bad++; console.log('   ✗', n, v.toFixed(2), '<', min); }
   }
-  console.log(bad ? `ÉCHEC : ${bad} contraste(s)` : 'OK : 12 thèmes valides');
+  console.log(bad ? `FAIL: ${bad} contrast(s)` : 'OK: 12 valid themes');
   process.exit(bad ? 1 : 0);
 }

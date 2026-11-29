@@ -1,9 +1,9 @@
 /* web-studio runtime — pointer.js
- * Effets au pointeur, actifs seulement avec un pointeur fin ET sans mouvement réduit :
+ * Pointer effects, active only with a fine pointer AND without reduced motion:
  *  data-fx="spot"      projecteur lumineux qui suit le curseur (--mx / --my)
- *  data-fx="tilt"      inclinaison 3D (data-tilt = degrés max, 8 par défaut)
- *  data-fx="magnetic"  l'élément se laisse attirer (data-magnet = px max, 14 par défaut)
- * Rien n'est caché derrière un survol : tout reste utilisable au clavier et au tactile. */
+ *  data-fx="tilt"      3D tilt (data-tilt = max degrees, 8 by default)
+ *  data-fx="magnetic"  the element is pulled toward the pointer (data-magnet = max px, 14 by default)
+ * Nothing is hidden behind a hover: everything stays usable by keyboard and touch. */
 import { prefs } from './scheduler.js';
 
 const fine = () => prefs.finePointer && !prefs.reducedMotion;

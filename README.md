@@ -1,78 +1,86 @@
 # web-studio
 
-Plugin Claude Code qui génère des **sites web uniques** : chaque site est la combinaison d'un thème, d'une structure de page et d'une graine. HTML, CSS et JavaScript purs, **zéro dépendance**, runtime de 15 Ko compressés.
+A Claude Code plugin that generates **unique websites**: each site is a combination of a theme, a page structure and a seed. Plain HTML, CSS and JavaScript, **zero dependencies**, a 15 KB gzipped runtime.
 
-- **12 thèmes** en OKLCH, contrastes calculés au build (échec sous 4,5:1) : obsidienne, papier, givre, console, terre, cobalt, menthe, crépuscule, phosphore, pastel, sauge, blueprint.
-- **12 structures** réellement différentes : récit épinglé, galerie horizontale, bento, écran scindé, cartes empilées, chronologie, immersif plein écran, éditorial long, palette de commandes ⌘K, showreel, bureau rétro, catalogue technique.
-- **Fonds shader WebGL** (aurore, maillage, liquide, ondes, tramage, voronoï, blobs 3D) sur **un seul contexte WebGL** partagé.
-- **Vrai verre** : réfraction calculée dans le shader, luminance bornée sous le texte pour le contraste.
-- **Mouvement** : récit épinglé, galerie horizontale, révélations, texte découpé, bandeaux liés à la vitesse de scroll, pile de cartes, compteurs, boutons magnétiques. Le scroll natif n'est jamais détourné.
-- **Accessible** : contenu lisible sans JavaScript et en mouvement réduit, bouton « Pause des animations », focus visible.
+- **12 themes** in OKLCH, contrasts computed at build time (fails below 4.5:1): obsidian, paper, frost, console, earth, cobalt, mint, dusk, phosphor, pastel, sage, blueprint.
+- **12 truly different structures**: pinned story, horizontal gallery, bento, split screen, stacked cards, timeline, full-screen immersive, long editorial, ⌘K command palette, showreel, retro desktop, technical catalog.
+- **WebGL shader backgrounds** (aurora, mesh, liquid, ripples, dither, voronoi, 3D blobs) on **one shared WebGL context**.
+- **Real glass**: refraction computed in the shader, luminance bounded under the text for contrast.
+- **Motion**: pinned story, horizontal gallery, reveals, split text, bands tied to scroll speed, card stack, counters, magnetic buttons. Native scrolling is never hijacked.
+- **Accessible**: content readable without JavaScript and with reduced motion, a “Pause animations” button, visible focus.
 
-## Aperçus
+## Previews
 
-**Exemples en ligne : https://thecreator0169.github.io/web-studio/** (quatre pages autonomes, reconstruites à chaque envoi sur `main` par `.github/workflows/pages.yml` ; en local : `node tests/build-pages.mjs`).
+**Live examples: https://thecreator0169.github.io/web-studio/** (four self-contained pages, rebuilt on every push to `main` by `.github/workflows/pages.yml`; locally: `node tests/build-pages.mjs`).
 
-Début de page de quatre combinaisons générées avec les textes d'exemple (1280 px, Chromium ; captures statiques : le mouvement et le défilement ne s'y voient pas).
+Top of the page for four generated combinations with the sample texts (1280 px, Chromium; static screenshots: motion and scrolling are not visible).
 
 | | |
 |---|---|
-| ![Obsidienne × immersif : fond shader blobs 3D, panneau de verre réfractif](docs/img/obsidienne-immersif.jpg)<br>obsidienne × immersif (graine 11) | ![Givre × bento : maquette d'interface sur fond aurore](docs/img/givre-bento.jpg)<br>givre × bento (graine 5) |
-| ![Terre × galerie : titre éditorial serif sur fond crème](docs/img/terre-galerie.jpg)<br>terre × galerie (graine 4) | ![Blueprint × catalogue : titre en capitales sur fond bleu nuit](docs/img/blueprint-catalogue.jpg)<br>blueprint × catalogue (graine 3) |
+| ![Obsidian × immersive: 3D blobs shader background, refractive glass panel](docs/img/obsidian-immersive.jpg)<br>obsidian × immersive (seed 11) | ![Frost × bento: interface mockup over an aurora background](docs/img/frost-bento.jpg)<br>frost × bento (seed 5) |
+| ![Earth × gallery: serif editorial title on a cream background](docs/img/earth-gallery.jpg)<br>earth × gallery (seed 4) | ![Blueprint × catalog: capitals title on a midnight blue background](docs/img/blueprint-catalog.jpg)<br>blueprint × catalog (seed 3) |
 
-Reproduire : `node generator/build.mjs --out mon-site --seed 11 --theme obsidienne --structure immersif`.
+Reproduce: `node generator/build.mjs --out my-site --seed 11 --theme obsidian --structure immersive`.
 
-## Installer (local)
+## Install
+
+From GitHub:
+
+```
+/plugin marketplace add TheCreator0169/web-studio
+/plugin install web-studio@web-studio-local
+```
+
+Or locally:
 
 ```
 claude plugin validate ./web-studio --strict
 claude --plugin-dir ./web-studio
 ```
 
-ou via la marketplace locale incluse : `/plugin marketplace add ./web-studio` puis `/plugin install web-studio@web-studio-local`.
-Le skill s'appelle `web-studio` ; demandez simplement « crée-moi un site pour… ».
+The skill is called `web-studio`; just ask “create a site for…”.
 
-> Si vous aviez déjà les skills `motion-design`, `apply-design-md`, etc. dans `~/.claude/skills`, supprimez les copies personnelles après installation : le plugin les fournit (sous `web-studio:`).
+> If you already had the `motion-design`, `apply-design-md`, etc. skills in `~/.claude/skills`, delete the personal copies after installing: the plugin provides them (under `web-studio:`).
 
-## Utiliser sans Claude
+## Use without Claude
 
 ```
-node generator/build.mjs --out mon-site --seed 42 --theme givre --structure bento --single true
-node generator/build.mjs --out mon-site --seed 7 --brief brief.json      # version multi-fichiers (à servir en http)
-node tests/run.mjs                                                       # tests sans navigateur
-node generator/validate.mjs                                              # contrastes des thèmes
+node generator/build.mjs --out my-site --seed 42 --theme frost --structure bento --single true
+node generator/build.mjs --out my-site --seed 7 --brief brief.json      # multi-file version (serve over http)
+node tests/run.mjs                                                       # browser-free tests
+node generator/validate.mjs                                              # theme contrasts
 ```
 
-`--single true` produit un `index.html` autonome. Sans lui : `index.html` + `runtime/` + `tests/audit.js`, à servir en http (les modules ES sont bloqués en `file://`). Même graine, même site.
+`--single true` produces a self-contained `index.html`. Without it: `index.html` + `runtime/` + `tests/audit.js`, to be served over http (ES modules are blocked on `file://`). Same seed, same site.
 
-## Contenu
+## Content
 
-`brief.json` (toutes les clés sont optionnelles) : `name, kicker, headline, lead, cta1, cta2, words, items, steps, stats, quote, manifesto, faq, specs, contact, footer, images, fonts`. Sans brief, les textes sont des **exemples signalés comme tels** : rien n'est inventé (prix, adresses, avis).
+`brief.json` (every key is optional): `name, kicker, headline, lead, cta1, cta2, words, items, steps, stats, quote, manifesto, faq, specs, contact, footer, images, fonts`. Without a brief, the texts are **sample texts flagged as such**: nothing is invented (prices, addresses, reviews). The default language is English (`<html lang="en">`).
 
-### Photos et polices (les vôtres)
+### Photos and fonts (yours)
 
 ```json
-{ "images": [{ "src": "photos/vase.jpg", "alt": "Vase en grès émaillé" }],
-  "fonts":  { "head": { "file": "polices/Titre.woff2", "family": "Titre", "weight": "400" },
-              "body": { "file": "polices/Texte.woff2", "family": "Texte", "weight": "400 700" } } }
+{ "images": [{ "src": "photos/vase.jpg", "alt": "Glazed stoneware vase" }],
+  "fonts":  { "head": { "file": "fonts/Title.woff2", "family": "Title", "weight": "400" },
+              "body": { "file": "fonts/Text.woff2", "family": "Text", "weight": "400 700" } } }
 ```
 
-Chemins relatifs au `brief.json` (formats images : jpg, png, webp, avif, gif, svg, ou URL https ; polices : woff2, woff, ttf, otf). Les photos remplacent les visuels génératifs dans la galerie horizontale et la grille (dans l'ordre ; les cases en trop restent génératives). Sans `alt`, l'image est traitée comme décorative et le build le signale. Les polices gardent la pile du thème en repli (`font-display: swap`). Avec `--single`, tout est inliné en base64 ; sinon fichiers copiés dans `img/` et `fonts/`. Rien n'est téléchargé ni embarqué : vous gardez la responsabilité des licences.
+Paths are relative to `brief.json` (image formats: jpg, png, webp, avif, gif, svg, or an https URL; fonts: woff2, woff, ttf, otf). Photos replace the generative visuals in the horizontal gallery and the grid (in order; extra slots stay generative). Without `alt`, the image is treated as decorative and the build flags it. Fonts keep the theme stack as a fallback (`font-display: swap`). With `--single`, everything is inlined as base64; otherwise files are copied to `img/` and `fonts/`. Nothing is downloaded or bundled: you remain responsible for licenses.
 
-## Vérifier un site
+## Check a site
 
-Ouvrir la version non-`single` avec `?audit` et lancer `await __audit.run(['cls','contrast','text','overflow','contexts','keyboard','size','pause'])`. Chaque test a une précondition prouvée, sinon il est `invalid` (jamais un faux succès). `cls` doit être lancé avant `text`.
+Open the non-`single` version with `?audit` and run `await __audit.run(['cls','contrast','text','overflow','contexts','keyboard','size','pause'])`. Each test has a proven precondition, otherwise it is `invalid` (never a false pass). `cls` must be run before `text`.
 
-## Limites connues (honnêtes)
+## Known limits (honest)
 
-- Testé **uniquement dans Chromium**. Firefox et Safari : inconnu.
-- Polices et photos : à fournir par vous (voir ci-dessus) ; sans elles, piles système et visuels génératifs. Les photos ne remplacent que la galerie horizontale et la grille ; testé avec des SVG et une police TTF, pas avec de vraies photos lourdes (pas de redimensionnement ni de formats multiples). Changer de police peut décaler la mise en page au chargement (`swap`).
-- Le mouvement réduit est émulé par attribut dans l'audit ; la vraie préférence système est à vérifier à la main.
-- Performance mesurée sur une seule machine ; pas de test sur téléphone réel.
-- Les 142 combinaisons thème × structure ont passé l'audit navigateur à 375 px (cls, contraste, texte, débordement, contextes, clavier ; passe complète refaite après les dernières corrections) ; à 1000 px, une passe complète après les dernières corrections (8 tests, 0 échec ; 52 pages sans animation continue n'ont pas de bouton de pause, test non applicable) (matrice : `node tests/matrix-build.mjs`, puis `run.html`). Une seule graine par combinaison.
-- `claude plugin validate --strict` passe (code 0) ; seul avertissement : pas d'icône (facultative, utile pour l'annuaire).
-- Le mode `--single` a été vérifié via http (aucune requête de ressource), pas encore en `file://` réel.
+- Tested **only in Chromium**. Firefox and Safari: unknown.
+- Fonts and photos: to be supplied by you (see above); without them, system stacks and generative visuals. Photos only replace the horizontal gallery and the grid; tested with SVGs and a TTF font, not with real heavy photos (no resizing or multiple formats). Changing the font can shift the layout on load (`swap`).
+- Reduced motion is emulated by an attribute in the audit; the real system preference has to be checked by hand.
+- Performance measured on a single machine; no test on a real phone.
+- All 142 theme × structure combinations were re-audited in the browser on 0.2.0 at 1000 px and at 375 px (Chromium; matrix: `node tests/matrix-build.mjs`, then `run.html`). At 1000 px: 0 failures, and 52 pages without continuous animation have no pause button (test not applicable). At 375 px: 1 transient layout-shift failure (`immersive × cobalt`, CLS 0.13) that passed 3 out of 3 re-runs, so it looks flaky rather than systematic. One seed per combination.
+- `claude plugin validate --strict` passes (exit 0, no warnings) on 0.2.0.
+- `--single` mode was verified over http (no resource request), not yet on a real `file://`.
 
-## Licence
+## License
 
-MIT. Aucun asset tiers : tout le code et tous les visuels sont originaux.
+MIT. No third-party assets: all code and visuals are original.

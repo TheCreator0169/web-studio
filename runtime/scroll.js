@@ -1,20 +1,20 @@
 /* web-studio runtime — scroll.js
- * Choreographie au défilement, SANS détournement du défilement natif.
- *  data-scroll="reveal"  (+ data-reveal=up|fade|blur|clip|left|right|scale, --d délai) : apparition
- *  data-scroll="pin"     section épinglée : variables --p (0..1) et --step, étapes .ws-step
- *  data-scroll="hscroll" galerie horizontale pilotée par le scroll vertical (--p, --dist)
- *  data-scroll="marquee" bande défilante dont la vitesse suit celle du scroll
- *  data-scroll="fill"    texte qui se remplit mot à mot
- *  data-scroll="stack"   cartes empilées qui se tassent
+ * Scroll choreography, WITHOUT hijacking native scrolling.
+ *  data-scroll="reveal"  (+ data-reveal=up|fade|blur|clip|left|right|scale, --d delay): appearance
+ *  data-scroll="pin"     pinned section: variables --p (0..1) and --step, .ws-step steps
+ *  data-scroll="hscroll" horizontal gallery driven by vertical scroll (--p, --dist)
+ *  data-scroll="marquee" scrolling band whose speed follows the scroll speed
+ *  data-scroll="fill"    text that fills word by word
+ *  data-scroll="stack"   stacked cards that pack together
  *  data-count="1234"     compteur
  *  data-morph            la page prend --morph-bg / --morph-fg de la section visible
- * Mouvement réduit : tout est statique et visible (voir ws.css). */
+ * Reduced motion: everything is static and visible (see ws.css). */
 import { subscribe, prefs, observeVisible, onPrefsChange } from './scheduler.js';
 
 const root = document.documentElement;
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 const ease = (t) => 1 - Math.pow(1 - t, 3);
-const live = new Set(); // éléments animés visibles à mettre à jour à chaque trame
+const live = new Set(); // visible animated elements to update every frame
 let unsub = null, lastY = scrollY, vel = 0;
 
 function tick(now, dt) {
@@ -24,21 +24,21 @@ function tick(now, dt) {
   for (const f of live) f(y, vh, dt);
 }
 function run() { if (!unsub && live.size) unsub = subscribe(tick, 0); }
-function track(el, update) { // met à jour update() seulement tant que l'élément est (presque) visible
+function track(el, update) { // calls update() only while the element is (almost) visible
   let on = false;
   const fn = (y, vh, dt) => update(y, vh, dt);
   observeVisible(el, (v) => { if (v && !on) { live.add(fn); on = true; run(); } else if (!v && on) { live.delete(fn); on = false; update(scrollY, innerHeight, 0); } }, '200px');
   return fn;
 }
 
-/* ---- révélations ---- */
+/* ---- reveals ---- */
 function initReveal(scope) {
   const els = [...scope.querySelectorAll('[data-scroll~="reveal"], .ws-split')];
   const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('ws-in'); io.unobserve(e.target); } }), { threshold: 0.12, rootMargin: '0px 0px -6% 0px' });
   els.forEach((el) => io.observe(el));
 }
 
-/* ---- scène épinglée ---- */
+/* ---- pinned scene ---- */
 function initPin(el) {
   const steps = [...el.querySelectorAll('.ws-step')];
   el.style.setProperty('--steps', Math.max(steps.length, 2));
@@ -53,7 +53,7 @@ function initPin(el) {
   steps.forEach((s, i) => { s.classList.toggle('on', i === 0); });
 }
 
-/* ---- galerie horizontale ---- */
+/* ---- horizontal gallery ---- */
 function initHScroll(el) {
   const track_ = el.querySelector('.ws-hs-track'); if (!track_) return;
   const measure = () => {
@@ -65,7 +65,7 @@ function initHScroll(el) {
   track(el, () => { const r = el.getBoundingClientRect(); const total = Math.max(1, r.height - innerHeight); el.style.setProperty('--p', clamp(-r.top / total).toFixed(4)); });
 }
 
-/* ---- marquee piloté par la vélocité ---- */
+/* ---- velocity-driven marquee ---- */
 function initMarquee(el) {
   const t = el.querySelector('.ws-mq-track'); if (!t) return;
   const base = parseFloat(el.dataset.speed || '40'); // px/s
@@ -81,7 +81,7 @@ function initFill(el) {
   track(el, () => { const r = el.getBoundingClientRect(), vh = innerHeight; const p = clamp((vh * 0.85 - r.top) / (r.height + vh * 0.45)); const n = Math.round(p * ws.length); ws.forEach((s, i) => s.classList.toggle('on', i < n)); });
 }
 
-/* ---- pile de cartes ---- */
+/* ---- card stack ---- */
 function initStack(el) {
   const cards = [...el.children]; el.classList.add('ws-stack');
   cards.forEach((c, i) => c.style.setProperty('--i', i));
@@ -90,14 +90,14 @@ function initStack(el) {
 
 /* ---- compteurs ---- */
 function initCount(el) {
-  const to = parseFloat(el.dataset.count), dec = (el.dataset.count.split('.')[1] || '').length, fmt = (v) => v.toLocaleString('fr-FR', { minimumFractionDigits: dec, maximumFractionDigits: dec });
-  el.textContent = fmt(to); // sans JS ni animation : la valeur finale est déjà là
+  const to = parseFloat(el.dataset.count), dec = (el.dataset.count.split('.')[1] || '').length, fmt = (v) => v.toLocaleString('en-US', { minimumFractionDigits: dec, maximumFractionDigits: dec });
+  el.textContent = fmt(to); // without JS or animation: the final value is already there
   if (prefs.reducedMotion) return;
   const io = new IntersectionObserver((es) => es.forEach((e) => { if (!e.isIntersecting) return; io.disconnect(); const t0 = performance.now(), d = 1400; el.textContent = fmt(0); const step = (n) => { const k = clamp((n - t0) / d); el.textContent = fmt(to * ease(k)); if (k < 1) requestAnimationFrame(step); }; requestAnimationFrame(step); }), { threshold: 0.5 });
   io.observe(el);
 }
 
-/* ---- morphing du thème par section ---- */
+/* ---- theme morphing per section ---- */
 function initMorph(scope) {
   const secs = [...scope.querySelectorAll('[data-morph]')]; if (!secs.length) return;
   const io = new IntersectionObserver((es) => es.forEach((e) => { if (!e.isIntersecting) return; const s = getComputedStyle(e.target); const bg = s.getPropertyValue('--morph-bg').trim(), fg = s.getPropertyValue('--morph-fg').trim(); if (bg) root.style.setProperty('--ws-bg', bg); if (fg) root.style.setProperty('--ws-fg', fg); }), { rootMargin: '-45% 0px -45% 0px' });
@@ -114,5 +114,5 @@ export function initScroll(scope = document) {
   only('[data-scroll~="stack"]', initStack);
   only('[data-count]', initCount);
   initMorph(scope);
-  onPrefsChange(() => { /* en mouvement réduit les variables restent mais le CSS neutralise les effets */ });
+  onPrefsChange(() => { /* in reduced motion the variables remain but the CSS neutralizes the effects */ });
 }

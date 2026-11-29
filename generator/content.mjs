@@ -1,43 +1,43 @@
-// Contenu par défaut = TEXTES D'EXEMPLE, signalés comme tels dans la page (pied de page + « exemple »).
-// Rien n'est inventé comme fait : pas de prix, d'adresse, d'avis réel ni de chiffre présenté comme vrai.
-// Un brief (brief.json) remplace n'importe quelle clé.
-const HEADLINES = ['Une page qui a du caractère.', 'Pensé pour être remarqué, conçu pour durer.', 'Le détail fait la différence.', 'Votre histoire, mise en mouvement.', 'Simple à lire, difficile à oublier.', 'Un site qui se raconte en défilant.'];
-const KICKERS = ['Site de démonstration', 'Texte d’exemple', 'Aperçu généré'];
+// Default content = SAMPLE TEXTS, flagged as such in the page (footer + "sample").
+// Nothing is invented as fact: no price, address, real review or figure presented as true.
+// A brief (brief.json) overrides any key.
+const HEADLINES = ['A page with character.', 'Made to be noticed, built to last.', 'The detail makes the difference.', 'Your story, set in motion.', 'Easy to read, hard to forget.', 'A site that tells its story as you scroll.'];
+const KICKERS = ['Demo site', 'Sample text', 'Generated preview'];
 export const DEFAULTS = (rng) => ({
   demo: true,
-  name: 'Votre marque',
+  name: 'Your brand',
   kicker: rng.pick(KICKERS),
   headline: rng.pick(HEADLINES),
-  lead: 'Ceci est un texte d’exemple : remplacez-le par votre propre message. Le thème, la structure, le fond animé et les mouvements ont été composés pour cette page.',
-  cta1: 'Découvrir', cta2: 'Nous contacter',
-  words: ['Atelier', 'Création', 'Précision', 'Matière', 'Mouvement', 'Lumière'],
+  lead: 'This is sample text: replace it with your own message. The theme, structure, animated background and motion were composed for this page.',
+  cta1: 'Discover', cta2: 'Contact us',
+  words: ['Studio', 'Creation', 'Precision', 'Material', 'Motion', 'Light'],
   items: [
-    { k: '01', t: 'Premier atout', p: 'Une phrase courte qui explique ce que cela change concrètement pour la personne qui lit.' },
-    { k: '02', t: 'Deuxième atout', p: 'Remplacez ce texte par un bénéfice vérifiable, sans superlatif ni promesse floue.' },
-    { k: '03', t: 'Troisième atout', p: 'Chaque bloc répond à une question que se pose le visiteur avant de passer à l’action.' },
-    { k: '04', t: 'Quatrième atout', p: 'Gardez des phrases courtes ; l’animation guide l’œil, le texte porte le sens.' },
-    { k: '05', t: 'Cinquième atout', p: 'Texte d’exemple, à remplacer par votre contenu réel avant toute publication.' },
-    { k: '06', t: 'Sixième atout', p: 'Un dernier argument, présenté avec la même sobriété que les précédents.' },
+    { k: '01', t: 'First strength', p: 'A short sentence explaining what this concretely changes for the person reading.' },
+    { k: '02', t: 'Second strength', p: 'Replace this text with a verifiable benefit, with no superlative or vague promise.' },
+    { k: '03', t: 'Third strength', p: 'Each block answers a question the visitor asks before taking action.' },
+    { k: '04', t: 'Fourth strength', p: 'Keep sentences short; the animation guides the eye, the text carries the meaning.' },
+    { k: '05', t: 'Fifth strength', p: 'Sample text, to be replaced with your real content before publishing.' },
+    { k: '06', t: 'Sixth strength', p: 'One last argument, presented with the same restraint as the others.' },
   ],
   steps: [
-    { t: 'Écouter', p: 'Comprendre le besoin avant de dessiner quoi que ce soit.' },
-    { t: 'Composer', p: 'Choisir une direction, un rythme et une matière visuelle.' },
-    { t: 'Construire', p: 'Assembler des sections nettes, légères et accessibles.' },
-    { t: 'Mesurer', p: 'Vérifier le contraste, la fluidité et le mouvement réduit.' },
+    { t: 'Listen', p: 'Understand the need before drawing anything.' },
+    { t: 'Compose', p: 'Choose a direction, a rhythm and a visual material.' },
+    { t: 'Build', p: 'Assemble clean, light and accessible sections.' },
+    { t: 'Measure', p: 'Check contrast, smoothness and reduced motion.' },
   ],
-  stats: [{ v: 12, l: 'valeur d’exemple' }, { v: 98, l: 'valeur d’exemple' }, { v: 4.5, l: 'valeur d’exemple' }, { v: 24, l: 'valeur d’exemple' }],
-  quote: { t: 'Un texte d’exemple pour une citation : remplacez-le par un témoignage réel et autorisé.', a: '[Auteur à définir]' },
-  manifesto: 'Un site n’est pas une vitrine de plus : c’est un lieu où chaque mot, chaque couleur et chaque mouvement a une raison d’être.',
+  stats: [{ v: 12, l: 'sample value' }, { v: 98, l: 'sample value' }, { v: 4.5, l: 'sample value' }, { v: 24, l: 'sample value' }],
+  quote: { t: 'Sample text for a quote: replace it with a real, authorized testimonial.', a: '[Author to be defined]' },
+  manifesto: 'A website is not just another storefront: it is a place where every word, every color and every movement has a reason to exist.',
   faq: [
-    { q: 'Question d’exemple numéro un ?', a: 'Réponse d’exemple. Remplacez-la par une réponse précise et vérifiable.' },
-    { q: 'Question d’exemple numéro deux ?', a: 'Réponse d’exemple. Une réponse courte vaut mieux qu’un long paragraphe.' },
-    { q: 'Question d’exemple numéro trois ?', a: 'Réponse d’exemple, à remplacer par votre contenu réel.' },
-    { q: 'Question d’exemple numéro quatre ?', a: 'Réponse d’exemple, à remplacer par votre contenu réel.' },
+    { q: 'Sample question number one?', a: 'Sample answer. Replace it with a precise, verifiable answer.' },
+    { q: 'Sample question number two?', a: 'Sample answer. A short answer beats a long paragraph.' },
+    { q: 'Sample question number three?', a: 'Sample answer, to be replaced with your real content.' },
+    { q: 'Sample question number four?', a: 'Sample answer, to be replaced with your real content.' },
   ],
-  specs: [['Référence', 'À définir'], ['Dimensions', 'À définir'], ['Matériau', 'À définir'], ['Capacité', 'À définir'], ['Tolérance', 'À définir']],
-  contact: { title: 'Parlons-en.', p: '[Coordonnées à définir] Aucune adresse ni numéro n’a été inventé.', mail: 'contact@exemple.invalid' },
-  footer: 'Page générée par web-studio · textes d’exemple',
+  specs: [['Reference', 'To be defined'], ['Dimensions', 'To be defined'], ['Material', 'To be defined'], ['Capacity', 'To be defined'], ['Tolerance', 'To be defined']],
+  contact: { title: 'Let’s talk.', p: '[Contact details to be defined] No address or number was invented.', mail: 'contact@example.invalid' },
+  footer: 'Page generated by web-studio · sample texts',
 });
-// Un brief qui fournit moins d'éléments que le gabarit n'en attend (items, steps…) est complété par les textes d'exemple, jamais de plantage.
+// A brief that supplies fewer entries than the template expects (items, steps…) is padded with the sample texts, never a crash.
 const pad = (d, b) => { const r = { ...b }; for (const k of ['items', 'steps', 'stats', 'specs', 'faq', 'words']) if (Array.isArray(b[k])) r[k] = [...b[k], ...d[k].slice(b[k].length)]; else delete r[k]; return r; };
 export const mergeBrief = (d, b0 = {}) => { const b = { ...b0, ...pad(d, b0) }; return { ...d, ...b, quote: { ...d.quote, ...(b.quote || {}) }, contact: { ...d.contact, ...(b.contact || {}) }, demo: b.name ? !!b.demo : true }; };

@@ -1,30 +1,30 @@
-# Recherche front-end 2026 pour le plugin web-studio
+# 2026 front-end research for the web-studio plugin
 
-Date : 2026-11-29. Convention : VÉRIFIÉ (source : URL) = lu dans la source citée pendant cette recherche ; NON VÉRIFIÉ = connaissance générale, à confirmer avant de s'y fier.
+Date: 2026-11-29. Convention: VERIFIED (source: URL) = read in the cited source during this research; NOT VERIFIED = general knowledge, to be confirmed before relying on it.
 
-Source de support principale (API Baseline/web-platform-dx) : `https://api.webstatus.dev/v1/features/<id>`. Les pages MDN fetchées ne contenaient pas leurs tableaux de compatibilité ; seul le statut Baseline y apparaît. Limite de méthode : les réponses de WebFetch sont résumées par un petit modèle, donc recouper les versions critiques sur caniuse/MDN avant publication.
+Main support source (Baseline/web-platform-dx API): `https://api.webstatus.dev/v1/features/<id>`. The fetched MDN pages did not contain their compatibility tables; only the Baseline status appears there. Method limit: WebFetch responses are summarized by a small model, so cross-check critical versions on caniuse/MDN before publishing.
 
-## Classement par priorité
+## Ranking by priority
 
-| # | Sujet | Reco |
+| # | Topic | Recommendation |
 |---|---|---|
-| 1 | Animations CSS pilotées par le scroll + repli | INCLURE |
-| 2 | Fonctionnalités CSS modernes (socle) | INCLURE |
-| 3 | Une couche de verre « honnête » (blur + contraste) | INCLURE |
-| 4 | Fond shader WebGL1 unique, plein écran, gouverné | INCLURE |
-| 5 | Gouverneur de temps de trame + media queries utilisateur | INCLURE |
-| 6 | Effets pointeur légers (spotlight, tilt, magnétique) | INCLURE (fine pointer seulement) |
+| 1 | Scroll-driven CSS animations + fallback | INCLUDE |
+| 2 | Modern CSS features (foundation) | INCLUDE |
+| 3 | An “honest” glass layer (blur + contrast) | INCLUDE |
+| 4 | A single, full-screen, governed WebGL1 shader background | INCLUDE |
+| 5 | Frame-time governor + user media queries | INCLUDE |
+| 6 | Light pointer effects (spotlight, tilt, magnetic) | INCLUDE (fine pointer only) |
 | 7 | View Transitions | OPTION |
-| 8 | Lissage du scroll (Lenis-like) | OPTION, désactivé par défaut |
-| 9 | Réfraction SVG feDisplacementMap dans backdrop-filter | OPTION Chromium uniquement |
-| 10 | Réfraction en shader WebGL | OPTION (hero uniquement) |
-| 11 | Raymarching SDF | OPTION (1 scène, quality-tiered) |
-| 12 | WebGPU | COUPER |
-| 13 | Curseur personnalisé, multi-canvas WebGL, scroll-jacking | COUPER |
+| 8 | Scroll smoothing (Lenis-like) | OPTION, disabled by default |
+| 9 | SVG feDisplacementMap refraction in backdrop-filter | OPTION, Chromium only |
+| 10 | WebGL shader refraction | OPTION (hero only) |
+| 11 | SDF raymarching | OPTION (1 scene, quality-tiered) |
+| 12 | WebGPU | CUT |
+| 13 | Custom cursor, multi-canvas WebGL, scroll-jacking | CUT |
 
-## 1. Animations pilotées par le scroll (INCLURE)
+## 1. Scroll-driven animations (INCLUDE)
 
-Technique : `animation-timeline: view()` (progression d'un élément dans le viewport) ou `scroll()` (progression d'un conteneur), `animation-range: entry 0% cover 40%`, `scroll-timeline`/`view-timeline` nommées pour lier un autre élément. Les keyframes sont écrites en CSS, exécutées hors thread principal pour opacity/transform.
+Technique: `animation-timeline: view()` (an element's progress through the viewport) or `scroll()` (a container's progress), `animation-range: entry 0% cover 40%`, named `scroll-timeline`/`view-timeline` to link another element. The keyframes are written in CSS and run off the main thread for opacity/transform.
 
 ```css
 @keyframes rise { from { opacity:0; translate:0 40px } to { opacity:1; translate:0 0 } }
@@ -33,29 +33,29 @@ Technique : `animation-timeline: view()` (progression d'un élément dans le vie
 }
 ```
 
-Support : Baseline « newly » depuis le 2026-10-27 ; Chrome/Edge 115, Firefox 159, Safari 26. VÉRIFIÉ (source : https://api.webstatus.dev/v1/features/scroll-driven-animations). Le parc non mis à jour reste donc à couvrir : repli obligatoire.
+Support: Baseline “newly” since 2026-10-27; Chrome/Edge 115, Firefox 159, Safari 26. VERIFIED (source: https://api.webstatus.dev/v1/features/scroll-driven-animations). Browsers that are not up to date still have to be covered: a fallback is mandatory.
 
-Repli : `@supports not (animation-timeline: view())` + IntersectionObserver qui ajoute une classe `.in` (transition CSS simple). Les deux chemins doivent donner le même état final. Le contenu doit être visible sans JS et sans support (état initial caché uniquement dans `@supports`).
+Fallback: `@supports not (animation-timeline: view())` + an IntersectionObserver that adds an `.in` class (simple CSS transition). Both paths must reach the same final state. Content must be visible without JS and without support (hidden initial state only inside `@supports`).
 
-Coût : très faible (compositor) si on n'anime que transform/opacity/clip-path ; couteux si on anime width/height/filter. Risque a11y : mouvement parallaxe ; couper sous `prefers-reduced-motion: reduce` (animation: none, état final visible). Ne jamais cacher du texte derrière une animation dont la fin dépend du scroll sur un viewport trop haut.
+Cost: very low (compositor) if only transform/opacity/clip-path are animated; expensive if width/height/filter are animated. A11y risk: parallax motion; turn off under `prefers-reduced-motion: reduce` (animation: none, final state visible). Never hide text behind an animation whose end depends on scrolling in a viewport that is too tall.
 
-Sections épinglées : `position: sticky; top: 0` dans un conteneur de hauteur `300svh`, progression via `animation-timeline: view()` sur le conteneur ou `scroll()`. Plus robuste que JS scroll-jacking, natif, accessible au clavier. NON VÉRIFIÉ en source cette session (technique de connaissance générale, très répandue).
+Pinned sections: `position: sticky; top: 0` in a container of height `300svh`, progress via `animation-timeline: view()` on the container or `scroll()`. More robust than JS scroll-jacking, native, keyboard accessible. NOT VERIFIED in source this session (general knowledge, very widespread).
 
-Galerie horizontale pilotée par le scroll : conteneur haut (`height: calc(var(--n) * 100svh)`), enfant sticky, piste `translate` animée de 0 à `-(n-1)*100vw+...` via `animation-timeline: view()`. Repli mobile : `overflow-x: auto; scroll-snap-type: x mandatory` (natif, tactile). Recommandation : INCLURE sticky + horizontal avec repli scroll-snap sous 768 px.
+Horizontal gallery driven by scroll: a tall container (`height: calc(var(--n) * 100svh)`), a sticky child, a track `translate` animated from 0 to `-(n-1)*100vw+...` via `animation-timeline: view()`. Mobile fallback: `overflow-x: auto; scroll-snap-type: x mandatory` (native, touch). Recommendation: INCLUDE sticky + horizontal with a scroll-snap fallback below 768 px.
 
 ## 2. View Transitions (OPTION)
 
-Même document : `document.startViewTransition(() => update())`. Inter-documents : `@view-transition { navigation: auto; }` dans les deux pages, plus `pageswap`/`pagereveal` pour du contrôle fin. VÉRIFIÉ (source : https://developer.mozilla.org/en-US/docs/Web/API/View_Transition_API) pour la syntaxe.
+Same document: `document.startViewTransition(() => update())`. Cross-document: `@view-transition { navigation: auto; }` in both pages, plus `pageswap`/`pagereveal` for fine control. VERIFIED (source: https://developer.mozilla.org/en-US/docs/Web/API/View_Transition_API) for the syntax.
 
-Support même document : Baseline « newly » ; Chrome 111, Firefox 144, Safari 18. VÉRIFIÉ (source : https://api.webstatus.dev/v1/features/view-transitions). Inter-documents : Baseline « limited » ; Chrome 126, Safari 18.2, pas d'entrée Firefox. VÉRIFIÉ (source : https://api.webstatus.dev/v1/features/cross-document-view-transitions).
+Same-document support: Baseline “newly”; Chrome 111, Firefox 144, Safari 18. VERIFIED (source: https://api.webstatus.dev/v1/features/view-transitions). Cross-document: Baseline “limited”; Chrome 126, Safari 18.2, no Firefox entry. VERIFIED (source: https://api.webstatus.dev/v1/features/cross-document-view-transitions).
 
-Coût : captures bitmap des états ; correct sur pages légères, mauvais avec des canvas WebGL pleine page (le canvas est figé ou clignote). Risque a11y : animer sous `prefers-reduced-motion` désactivé (`::view-transition-group(*) { animation: none }`). Reco : progressive enhancement pour un site multi-pages (fondu doux, 200-300 ms) ; ne pas bâtir une architecture dessus. Sites mono-page : inutile.
+Cost: bitmap captures of the states; fine on light pages, bad with full-page WebGL canvases (the canvas freezes or flickers). A11y risk: animate under disabled `prefers-reduced-motion` (`::view-transition-group(*) { animation: none }`). Recommendation: progressive enhancement for a multi-page site (soft fade, 200-300 ms); do not build an architecture on it. Single-page sites: pointless.
 
-## 3. Verre « liquid glass » (INCLURE la version honnête, OPTIONS pour la réfraction)
+## 3. “Liquid glass” (INCLUDE the honest version, OPTIONS for refraction)
 
-Base : `backdrop-filter: blur(16px) saturate(1.4)` ; Baseline « newly » depuis 2024-09-16, Chrome 76, Firefox 103, Safari 18 (le préfixe `-webkit-` reste conseillé pour Safari plus ancien, NON VÉRIFIÉ). VÉRIFIÉ (source : https://api.webstatus.dev/v1/features/backdrop-filter).
+Base: `backdrop-filter: blur(16px) saturate(1.4)`; Baseline “newly” since 2024-09-16, Chrome 76, Firefox 103, Safari 18 (the `-webkit-` prefix remains advisable for older Safari, NOT VERIFIED). VERIFIED (source: https://api.webstatus.dev/v1/features/backdrop-filter).
 
-Rim lighting + spéculaire, sans JS, très peu cher :
+Rim lighting + specular, no JS, very cheap:
 ```css
 .glass{
   background: linear-gradient(135deg, rgb(255 255 255 / .14), rgb(255 255 255 / .04));
@@ -63,87 +63,87 @@ Rim lighting + spéculaire, sans JS, très peu cher :
   border: 1px solid rgb(255 255 255 / .18);
   box-shadow: inset 0 1px 0 rgb(255 255 255 / .35), inset 0 -1px 0 rgb(0 0 0 / .2), 0 20px 50px rgb(0 0 0 / .25);
 }
-.glass::before{ /* spéculaire qui suit la souris */
+.glass::before{ /* specular highlight following the mouse */
   content:""; position:absolute; inset:0; border-radius:inherit; pointer-events:none;
   background: radial-gradient(240px circle at var(--mx,30%) var(--my,0%), rgb(255 255 255 / .25), transparent 60%);
 }
 ```
 
-Contraste du texte : le piège principal. Règles : (a) voile sombre/clair d'au moins 0,35-0,55 d'opacité sous le texte, (b) mesurer le contraste contre le pire fond possible du shader, pas sa moyenne, (c) texte du verre en taille ≥ 16 px, poids ≥ 500, (d) `prefers-reduced-transparency: reduce` et `prefers-contrast: more` → fond opaque. Un fond animé fort et du verre fin sont incompatibles : si le fond bouge beaucoup, augmenter le blur (≥ 24 px) plutôt que baisser l'opacité.
+Text contrast: the main trap. Rules: (a) a dark/light veil of at least 0.35-0.55 opacity under the text, (b) measure contrast against the worst possible shader background, not its average, (c) glass text at size ≥ 16 px, weight ≥ 500, (d) `prefers-reduced-transparency: reduce` and `prefers-contrast: more` → opaque background. A strong animated background and thin glass are incompatible: if the background moves a lot, increase the blur (≥ 24 px) rather than lower the opacity.
 
-`prefers-reduced-transparency` : Baseline « limited » ; seulement Chrome/Edge 119, aucune entrée Firefox/Safari. VÉRIFIÉ (source : https://api.webstatus.dev/v1/features/prefers-reduced-transparency). Donc ajouter aussi un repli via `prefers-contrast` et un bouton/réglage du site.
+`prefers-reduced-transparency`: Baseline “limited”; only Chrome/Edge 119, no Firefox/Safari entry. VERIFIED (source: https://api.webstatus.dev/v1/features/prefers-reduced-transparency). So also add a fallback via `prefers-contrast` and a button/site setting.
 
-Réfraction réelle `backdrop-filter: url(#svgfilter)` avec feDisplacementMap : fonctionne de façon fiable seulement sous Chromium ; Firefox ne supporte pas les filtres SVG dans backdrop-filter (bug ouvert) ; Safari : sources contradictoires, `@supports` donne des faux positifs. VÉRIFIÉ au niveau « résultats de recherche » (sources : https://connect.mozilla.org/t5/ideas/support-svg-filters-in-backdrop-filter-for-advanced-glass/idi-p/98453 , https://dev.to/dimonb19a/liquid-glass-needs-a-ladder-394j , https://frontendmasters.com/blog/?p=6644) ; le contenu complet de ces pages n'a pas été lu. Recommandation : OPTION activée seulement après détection Chromium, avec repli blur + rim lighting partout ailleurs ; ne pas dépendre de `@supports`. Coût : élevé sur grandes surfaces (le filtre SVG s'exécute à chaque frame sur la zone), le limiter aux petites cartes/boutons (< 400x300 px). La map de déplacement se génère en JS (canvas -> dataURL ou SVG feImage).
+Real refraction `backdrop-filter: url(#svgfilter)` with feDisplacementMap: works reliably only under Chromium; Firefox does not support SVG filters in backdrop-filter (open bug); Safari: contradictory sources, `@supports` gives false positives. VERIFIED at the “search results” level (sources: https://connect.mozilla.org/t5/ideas/support-svg-filters-in-backdrop-filter-for-advanced-glass/idi-p/98453 , https://dev.to/dimonb19a/liquid-glass-needs-a-ladder-394j , https://frontendmasters.com/blog/?p=6644); the full content of these pages was not read. Recommendation: OPTION enabled only after Chromium detection, with blur + rim lighting fallback everywhere else; do not depend on `@supports`. Cost: high on large surfaces (the SVG filter runs every frame on the area), so limit it to small cards/buttons (< 400x300 px). The displacement map is generated in JS (canvas -> dataURL or SVG feImage).
 
-Réfraction en shader : seule méthode cross-navigateur pour une vraie réfraction, mais elle exige que le fond soit lui-même le canvas (on réfracte le shader, pas le DOM). Principe : le fragment shader calcule une SDF de rectangle arrondi par panneau, décale l'UV de sortie selon la normale du bord (`uv += normal * pow(edge, 3.) * k`), ajoute du rim fresnel et un spéculaire. Le texte reste en DOM par-dessus, sur un voile local. Reco : OPTION pour le héros uniquement (un ou deux panneaux), jamais pour des grilles de cartes.
+Shader refraction: the only cross-browser method for real refraction, but it requires the background itself to be the canvas (the shader is refracted, not the DOM). Principle: the fragment shader computes a rounded-rectangle SDF per panel, shifts the output UV along the edge normal (`uv += normal * pow(edge, 3.) * k`), adds a Fresnel rim and a specular. The text stays in the DOM on top, over a local veil. Recommendation: OPTION for the hero only (one or two panels), never for card grids.
 
-## 4. Fonds shader (INCLURE, avec limites strictes)
+## 4. Shader backgrounds (INCLUDE, with strict limits)
 
-Techniques par ordre de coût croissant : gradient mesh (3-5 points + sinus) < fbm 4 octaves < domain warping (fbm de fbm, 2 niveaux max) < voronoi < metaballs (≤ 8 balles) < raymarching SDF (≥ 30-64 pas, très cher) . Dithering/halftone et grain ajoutent peu de coût en post-traitement (hash par pixel).
+Techniques in order of increasing cost: mesh gradient (3-5 points + sines) < 4-octave fbm < domain warping (fbm of fbm, 2 levels max) < voronoi < metaballs (≤ 8 balls) < SDF raymarching (≥ 30-64 steps, very expensive). Dithering/halftone and grain add little post-processing cost (per-pixel hash).
 
-Architecture recommandée : UN seul canvas `position: fixed; inset: 0; z-index: -1` en WebGL1 (sécurité de couverture), rendu à échelle réduite (`dpr = min(devicePixelRatio, 1.5)`, puis 0,5-0,75 en mode dégradé), précision `mediump` sauf besoin, boucle pausée par IntersectionObserver/`visibilitychange`, un seul programme, uniforms `uTime, uRes, uMouse, uScroll`. Version un-canvas-multi-éléments : un canvas partagé avec `gl.scissor`/`gl.viewport` par rectangle (coordonnées `getBoundingClientRect`) évite les contextes multiples ; à n'utiliser que pour des vignettes de projets ; la synchronisation avec le scroll DOM provoque un décalage d'une frame (NON VÉRIFIÉ en source).
+Recommended architecture: ONE canvas `position: fixed; inset: 0; z-index: -1` in WebGL1 (coverage safety), rendered at reduced scale (`dpr = min(devicePixelRatio, 1.5)`, then 0.5-0.75 in degraded mode), `mediump` precision unless needed, loop paused by IntersectionObserver/`visibilitychange`, a single program, uniforms `uTime, uRes, uMouse, uScroll`. One-canvas-multi-element version: a shared canvas with `gl.scissor`/`gl.viewport` per rectangle (`getBoundingClientRect` coordinates) avoids multiple contexts; use only for project thumbnails; synchronizing with the DOM scroll causes a one-frame offset (NOT VERIFIED in source).
 
-Limite de contextes WebGL : les navigateurs en ferment les plus anciens au-delà d'une dizaine à une seizaine (Chrome ~16, NON VÉRIFIÉ) ; règle : un contexte par page, jamais un par carte. Perte de contexte : écouter `webglcontextlost` et retomber sur un dégradé CSS.
+WebGL context limit: browsers close the oldest ones beyond ten to sixteen (Chrome ~16, NOT VERIFIED); rule: one context per page, never one per card. Context loss: listen to `webglcontextlost` and fall back to a CSS gradient.
 
-OffscreenCanvas : Baseline « widely » ; Chrome 69, Firefox 105, Safari 16.4. VÉRIFIÉ (source : https://api.webstatus.dev/v1/features/offscreen-canvas) pour la disponibilité de l'API ; le rendu WebGL dans un worker est NON VÉRIFIÉ pour chaque navigateur. Gain réel seulement si le thread principal est chargé ; complexité (pas d'accès DOM, messages pour la souris/le resize) : OPTION, pas par défaut.
+OffscreenCanvas: Baseline “widely”; Chrome 69, Firefox 105, Safari 16.4. VERIFIED (source: https://api.webstatus.dev/v1/features/offscreen-canvas) for API availability; WebGL rendering in a worker is NOT VERIFIED for each browser. Real gain only if the main thread is loaded; complexity (no DOM access, messages for mouse/resize): OPTION, not the default.
 
-WebGPU : Baseline « limited » ; Chrome 144 (2026-01-13), Edge 144, Safari 26, Chrome Android 121 ; pas de donnée Firefox. VÉRIFIÉ (source : https://api.webstatus.dev/v1/features/webgpu). Contexte sécurisé obligatoire (HTTPS). Reco : COUPER pour un générateur de sites statiques « zéro dépendance » : WGSL + repli WebGL double le code pour aucun gain visuel sur un fond. Revoir quand Firefox sera livré partout.
+WebGPU: Baseline “limited”; Chrome 144 (2026-01-13), Edge 144, Safari 26, Chrome Android 121; no Firefox data. VERIFIED (source: https://api.webstatus.dev/v1/features/webgpu). Secure context required (HTTPS). Recommendation: CUT for a “zero dependency” static-site generator: WGSL + WebGL fallback doubles the code for no visual gain on a background. Revisit when Firefox ships it everywhere.
 
-Budgets proposés : 60 fps sur laptop intégré ; < 4 ms GPU par frame de fond ; ≤ 2 passes ; tout fond > 8 ms mesuré descend d'un palier (voir §9).
+Proposed budgets: 60 fps on an integrated-GPU laptop; < 4 ms GPU per background frame; ≤ 2 passes; any background measured > 8 ms drops a tier (see §9).
 
-## 5. Lissage du scroll (OPTION, désactivé par défaut)
+## 5. Scroll smoothing (OPTION, disabled by default)
 
-Lenis : sans dépendance, quelques Ko, enveloppe le scroll natif donc sticky et liens d'ancre continuent de fonctionner ; `respectReducedMotion` vrai par défaut ; mais pas de CSS scroll-snap natif, plafond 60 fps sur Safari et 30 fps en économie d'énergie, pas de lissage sur iframes, liens d'ancre désactivés par défaut. VÉRIFIÉ (source : https://raw.githubusercontent.com/darkroomengineering/lenis/main/README.md). Le README ne dit rien de l'interaction avec `animation-timeline`.
+Lenis: no dependency, a few KB, wraps native scroll so sticky and anchor links keep working; `respectReducedMotion` true by default; but no native CSS scroll-snap, 60 fps cap on Safari and 30 fps in power saving, no smoothing on iframes, anchor links disabled by default. VERIFIED (source: https://raw.githubusercontent.com/darkroomengineering/lenis/main/README.md). The README says nothing about interaction with `animation-timeline`.
 
-Analyse : le scroll-driven CSS est lu depuis la position de scroll réelle ; Lenis pilote cette position avec interpolation, donc ça se combine (NON VÉRIFIÉ, à tester). Risques : latence ressentie, conflit avec scroll-snap, régression du défilement clavier/trackpad. Reco : le générateur n'inclut PAS de lissage par défaut ; flag `--smooth` qui injecte une implémentation maison de ~40 lignes (lerp sur `scrollTo`, désactivée si reduced-motion, tactile, ou fps bas). Zéro dépendance interdit de copier Lenis tel quel.
+Analysis: scroll-driven CSS is read from the real scroll position; Lenis drives that position with interpolation, so they combine (NOT VERIFIED, to be tested). Risks: perceived latency, conflict with scroll-snap, keyboard/trackpad scrolling regression. Recommendation: the generator does NOT include smoothing by default; a `--smooth` flag injects an in-house ~40-line implementation (lerp on `scrollTo`, disabled if reduced-motion, touch, or low fps). Zero dependencies forbids copying Lenis as is.
 
-## 6. Effets pointeur (INCLURE sous garde)
+## 6. Pointer effects (INCLUDE under guard)
 
-Garde universelle : `@media (hover: hover) and (pointer: fine)` + `prefers-reduced-motion: no-preference` ; écouter `pointermove` en passif, mettre à jour des variables CSS dans un `requestAnimationFrame`, jamais de lecture/écriture de layout croisée.
+Universal guard: `@media (hover: hover) and (pointer: fine)` + `prefers-reduced-motion: no-preference`; listen to `pointermove` passively, update CSS variables inside a `requestAnimationFrame`, never interleave layout reads/writes.
 
-Projecteur : `background: radial-gradient(400px circle at var(--mx) var(--my), rgb(255 255 255 / .12), transparent 60%)` ; coût négligeable. Tilt : `transform: perspective(800px) rotateX(calc(var(--py)*-6deg)) rotateY(calc(var(--px)*6deg))`, max 6-8° ; coût faible (compositor) si `will-change: transform` seulement pendant l'effet. Bouton magnétique : déplacement ≤ 8-10 px par `translate`, retour par transition 300 ms ; zone cliquable inchangée. Risques : vertiges (limiter l'amplitude), cibles mobiles qui rendent le clic difficile (WCAG 2.5.8 cible minimale : NON VÉRIFIÉ en source), aucun équivalent tactile (ne pas dégrader : l'effet est simplement absent), le focus clavier doit avoir le même état visuel que le survol.
+Spotlight: `background: radial-gradient(400px circle at var(--mx) var(--my), rgb(255 255 255 / .12), transparent 60%)`; negligible cost. Tilt: `transform: perspective(800px) rotateX(calc(var(--py)*-6deg)) rotateY(calc(var(--px)*6deg))`, max 6-8°; low cost (compositor) if `will-change: transform` only during the effect. Magnetic button: displacement ≤ 8-10 px via `translate`, return by 300 ms transition; clickable area unchanged. Risks: dizziness (limit the amplitude), moving targets that make clicking hard (WCAG 2.5.8 minimum target: NOT VERIFIED in source), no touch equivalent (do not degrade: the effect is simply absent), keyboard focus must have the same visual state as hover.
 
-Curseur personnalisé : COUPER. Masque le curseur système, casse l'accessibilité (zoom, curseurs agrandis), latence, inutile au tactile. Si exigé par le style : un simple anneau suiveur en plus du curseur natif, jamais en remplacement.
+Custom cursor: CUT. Hides the system cursor, breaks accessibility (zoom, enlarged cursors), latency, useless on touch. If required by the style: a simple follower ring in addition to the native cursor, never as a replacement.
 
-## 7. CSS 2026 : support et utilité
+## 7. 2026 CSS: support and usefulness
 
-Toutes les lignes ci-dessous : source = `https://api.webstatus.dev/v1/features/<id>` sauf indication. VÉRIFIÉ.
+All rows below: source = `https://api.webstatus.dev/v1/features/<id>` unless noted. VERIFIED.
 
-| Fonction | Support (Baseline) | Utilité générateur |
+| Feature | Support (Baseline) | Generator usefulness |
 |---|---|---|
-| `text-wrap: balance` | Widely ; Chrome 114, Firefox 121, Safari 17.5 | INCLURE sur tous les titres |
-| `text-wrap: pretty` | Limited ; Chrome 117, Safari 26, pas Firefox | INCLURE (inoffensif si ignoré) |
-| `@property` | Page demandée en 404 (id probablement différent) : NON VÉRIFIÉ | INCLURE pour animer des dégradés/angles (repli : valeur statique) |
-| `@starting-style` | Newly 2024-08 ; Chrome 117, Firefox 129, Safari 17.5 | INCLURE (entrées de popover/dialog) |
-| `light-dark()` | Widely ; Chrome 123, Firefox 120, Safari 17.5 | INCLURE (thème sans JS, avec `color-scheme`) |
-| `color-mix()` | Widely ; Chrome 111, Firefox 113, Safari 16.2 | INCLURE (dérivation de palette) |
-| `oklch()` | 404 : NON VÉRIFIÉ | INCLURE avec repli sRGB déclaré avant (palette perceptuelle) |
-| `:has()` | Widely ; Chrome 105, Firefox 121, Safari 15.4 | INCLURE (états de formulaire/cartes) |
-| Container queries | Widely ; Chrome 105, Firefox 110, Safari 16 | INCLURE (composants responsives) |
-| `svh/dvh/lvh` | Widely ; Chrome 108, Firefox 101, Safari 15.4 | INCLURE : héros en `100svh`, repli `100vh` avant |
-| Popover | Newly 2025-01 ; Chrome 116, Firefox 125, Safari 17 (iOS 18.3) | INCLURE (menus, overlays) |
-| `field-sizing` | Newly 2026-06 ; Chrome 123, Firefox 152, Safari 26.2 | OPTION (textarea auto) |
-| Anchor positioning | Limited ; Chrome 157, Safari 27, pas de donnée Firefox | OPTION avec repli (tooltips) ; ne pas bâtir de navigation dessus |
-| `interpolate-size` | Limited ; Chrome 129 seulement | OPTION (accordéons : repli `grid-template-rows: 0fr -> 1fr`, robuste partout) |
-| Polices variables / `font-optical-sizing` | NON VÉRIFIÉ | Zéro dépendance : pas de Google Fonts ; utiliser des polices système variables ou un seul fichier woff2 embarqué si l'utilisateur le fournit ; axes `wght`, `opsz`, `wdth` pilotés par `font-variation-settings` et animables au scroll |
+| `text-wrap: balance` | Widely; Chrome 114, Firefox 121, Safari 17.5 | INCLUDE on all headings |
+| `text-wrap: pretty` | Limited; Chrome 117, Safari 26, not Firefox | INCLUDE (harmless if ignored) |
+| `@property` | Requested page returned 404 (id probably different): NOT VERIFIED | INCLUDE to animate gradients/angles (fallback: static value) |
+| `@starting-style` | Newly 2024-08; Chrome 117, Firefox 129, Safari 17.5 | INCLUDE (popover/dialog entrances) |
+| `light-dark()` | Widely; Chrome 123, Firefox 120, Safari 17.5 | INCLUDE (theme without JS, with `color-scheme`) |
+| `color-mix()` | Widely; Chrome 111, Firefox 113, Safari 16.2 | INCLUDE (palette derivation) |
+| `oklch()` | 404: NOT VERIFIED | INCLUDE with an sRGB fallback declared before (perceptual palette) |
+| `:has()` | Widely; Chrome 105, Firefox 121, Safari 15.4 | INCLUDE (form/card states) |
+| Container queries | Widely; Chrome 105, Firefox 110, Safari 16 | INCLUDE (responsive components) |
+| `svh/dvh/lvh` | Widely; Chrome 108, Firefox 101, Safari 15.4 | INCLUDE: heroes at `100svh`, `100vh` fallback before |
+| Popover | Newly 2025-01; Chrome 116, Firefox 125, Safari 17 (iOS 18.3) | INCLUDE (menus, overlays) |
+| `field-sizing` | Newly 2026-06; Chrome 123, Firefox 152, Safari 26.2 | OPTION (auto textarea) |
+| Anchor positioning | Limited; Chrome 157, Safari 27, no Firefox data | OPTION with fallback (tooltips); do not build navigation on it |
+| `interpolate-size` | Limited; Chrome 129 only | OPTION (accordions: `grid-template-rows: 0fr -> 1fr` fallback, robust everywhere) |
+| Variable fonts / `font-optical-sizing` | NOT VERIFIED | Zero dependencies: no Google Fonts; use variable system fonts or a single embedded woff2 file if the user supplies it; `wght`, `opsz`, `wdth` axes driven by `font-variation-settings` and animatable on scroll |
 
-Remarque polices : la contrainte « zéro dépendance externe » impose `font-family` système (`ui-serif`, `ui-sans-serif`, `system-ui`) ou des polices locales ; le rendu « premium » vient alors du dimensionnement fluide (`clamp()`), de l'interlettrage négatif sur les grands titres et de `text-wrap: balance`.
+Font note: the “zero external dependency” constraint imposes a system `font-family` (`ui-serif`, `ui-sans-serif`, `system-ui`) or local fonts; the “premium” look then comes from fluid sizing (`clamp()`), negative letter-spacing on large headings and `text-wrap: balance`.
 
-## 8. Tendances design (confiance limitée)
+## 8. Design trends (limited confidence)
 
-La recherche web n'a donné que des pages de listing Awwwards sans contenu ; seule donnée vérifiée : badges « Site Of The Year 2025 » sur Lando Norris (OFF+BRAND.) et Messenger par abeto (source : https://www.awwwards.com/websites/%23e2de00/?page=5 , lecture des intitulés, non confirmée par la page des lauréats). Tout le reste de cette section est NON VÉRIFIÉ (observation générale du marché) et doit être validé par une revue visuelle des sites primés.
+Web search only returned Awwwards listing pages without content; the only verified data: “Site Of The Year 2025” badges on Lando Norris (OFF+BRAND.) and Messenger by abeto (source: https://www.awwwards.com/websites/%23e2de00/?page=5 , reading of headings, not confirmed by the winners page). Everything else in this section is NOT VERIFIED (general market observation) and must be validated by a visual review of awarded sites.
 
-Motifs récurrents à intégrer au générateur (par ordre d'intérêt) : héros plein écran à typographie géante (clamp 8-18vw) avec un seul point focal (shader ou 3D) ; sections épinglées avec progression (storytelling) ; cartes empilées sticky (`position: sticky; top: calc(var(--i)*1.5rem)`) ; bento grids avec cartes à rayons et verre ; révélations par masque (`clip-path: inset()`) et par ligne de texte ; marquee piloté par la vélocité du scroll (CSS `animation-play-state` + petit JS, repli : défilement constant) ; typographie cinétique (split par mots/lettres, `animation-timeline: view()`) ; grain + dégradé mesh ; palettes sombres à un accent. Tendance à éviter : surcharge d'effets simultanés ; un site gagnant en utilise 2-3 de façon cohérente.
+Recurring patterns to integrate into the generator (in order of interest): full-screen heroes with giant typography (clamp 8-18vw) and a single focal point (shader or 3D); pinned sections with progress (storytelling); sticky stacked cards (`position: sticky; top: calc(var(--i)*1.5rem)`); bento grids with rounded cards and glass; mask reveals (`clip-path: inset()`) and per-line text reveals; scroll-velocity-driven marquee (CSS `animation-play-state` + a little JS, fallback: constant scrolling); kinetic typography (split by words/letters, `animation-timeline: view()`); grain + mesh gradient; dark palettes with one accent. Trend to avoid: overloading simultaneous effects; a winning site uses 2-3 of them coherently.
 
-## 9. Performance et accessibilité (INCLURE, non négociable)
+## 9. Performance and accessibility (INCLUDE, non-negotiable)
 
-Mesure : INP < 200 ms, LCP < 2,5 s, CLS < 0,1 (seuils Core Web Vitals, NON VÉRIFIÉ cette session mais standards). Règles pour le générateur : héros textuel comme LCP (pas d'image obligatoire, le shader se charge après `requestIdleCallback`) ; réserver la taille des canvas/images (CLS) ; aucun travail synchrone > 50 ms dans les handlers (INP).
+Measurement: INP < 200 ms, LCP < 2.5 s, CLS < 0.1 (Core Web Vitals thresholds, NOT VERIFIED this session but standard). Rules for the generator: a text hero as LCP (no mandatory image, the shader loads after `requestIdleCallback`); reserve the size of canvases/images (CLS); no synchronous work > 50 ms in handlers (INP).
 
-Gouverneur de temps de trame : moyenne glissante de `performance.now()` deltas sur 60 frames ; > 20 ms -> baisser la résolution du canvas (1 -> 0,75 -> 0,5), > 28 ms -> désactiver backdrop-filter lourd et la réfraction, > 40 ms -> remplacer le shader par un dégradé CSS statique ; ne jamais remonter avant 5 s de stabilité (éviter l'oscillation). Pause quand l'onglet est caché ou le canvas hors écran.
+Frame-time governor: a rolling average of `performance.now()` deltas over 60 frames; > 20 ms -> lower the canvas resolution (1 -> 0.75 -> 0.5), > 28 ms -> disable heavy backdrop-filter and refraction, > 40 ms -> replace the shader with a static CSS gradient; never go back up before 5 s of stability (avoid oscillation). Pause when the tab is hidden or the canvas is off-screen.
 
-Media queries utilisateur : `prefers-reduced-motion` (couper parallaxe, animations de scroll, shader en image fixe) ; `prefers-contrast: more` (Baseline « widely », Chrome 96, Firefox 101, Safari 14.1, VÉRIFIÉ source : https://api.webstatus.dev/v1/features/prefers-contrast) -> bordures nettes, fonds opaques ; `prefers-reduced-transparency` (Chromium seulement, voir §3) -> fond opaque ; `prefers-reduced-data` : Baseline « limited », sans version de navigateur listée, tests WPT passés en Chromium expérimental seulement. VÉRIFIÉ (source : https://api.webstatus.dev/v1/features/prefers-reduced-data) -> traiter comme bonus, sans compter dessus pour l'économie de données ; par défaut ne rien télécharger de lourd.
+User media queries: `prefers-reduced-motion` (cut parallax, scroll animations, shader to a still image); `prefers-contrast: more` (Baseline “widely”, Chrome 96, Firefox 101, Safari 14.1, VERIFIED source: https://api.webstatus.dev/v1/features/prefers-contrast) -> sharp borders, opaque backgrounds; `prefers-reduced-transparency` (Chromium only, see §3) -> opaque background; `prefers-reduced-data`: Baseline “limited”, no browser version listed, WPT tests passed only in experimental Chromium. VERIFIED (source: https://api.webstatus.dev/v1/features/prefers-reduced-data) -> treat as a bonus, without counting on it to save data; by default download nothing heavy.
 
-Toujours : texte en DOM (pas dans le canvas), `aria-hidden` sur le canvas décoratif, focus visible, contraste ≥ 4,5:1 mesuré sur le pire cadre du fond, bouton pause visible si une animation dure plus de 5 s (WCAG 2.2.2, NON VÉRIFIÉ en source).
+Always: text in the DOM (not in the canvas), `aria-hidden` on the decorative canvas, visible focus, contrast ≥ 4.5:1 measured on the worst frame of the background, a visible pause button if an animation lasts more than 5 s (WCAG 2.2.2, NOT VERIFIED in source).
 
-## Ce qu'il faut couper
-WebGPU ; curseur personnalisé en remplacement ; un canvas WebGL par carte ; scroll-jacking JS ; dépendance à `@supports` pour le backdrop-filter SVG ; `interpolate-size` et anchor positioning comme seule solution.
+## What to cut
+WebGPU; custom cursor as a replacement; one WebGL canvas per card; JS scroll-jacking; reliance on `@supports` for SVG backdrop-filter; `interpolate-size` and anchor positioning as the only solution.

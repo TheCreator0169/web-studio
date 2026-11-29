@@ -7,11 +7,11 @@
     {
       "name": "web-studio",
       "source": "./",
-      "description": "Générateur de sites web uniques (thèmes × structures × shaders × mouvement).",
+      "description": "Generator of unique websites (themes × structures × shaders × motion).",
       "author": {
         "name": "web-studio contributors"
       }
     }
   ],
-  "description": "Marketplace locale du plugin web-studio."
+  "description": "Local marketplace for the web-studio plugin."
 }

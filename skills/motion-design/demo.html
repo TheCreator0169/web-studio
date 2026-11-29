@@ -1,6 +1,6 @@
 <!doctype html>
-<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Motion design – démo</title>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Motion design – demo</title>
 <style>
 :root{--ease-out:cubic-bezier(.22,1,.36,1);--ease-inout:cubic-bezier(.65,0,.35,1);--ease-spring:cubic-bezier(.34,1.56,.64,1)}
 body{margin:0;font:16px system-ui,sans-serif;background:#0e0f12;color:#e8e9ec;padding:24px}
@@ -24,21 +24,21 @@ h2{font-size:14px;margin:0 0 16px;color:#8b8f98;font-weight:500}
 .replay{margin-top:16px;background:none;border:1px solid #2a2d35;color:#8b8f98;padding:8px 12px;border-radius:8px;cursor:pointer}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{transition-duration:.01ms!important;transition-delay:0s!important}}
 </style></head><body>
-<h1>Motion design – deux profils</h1>
-<p class="s">Survole, clique, tabule. Compare Sobre (≤240 ms, ease-out) et Expressif (spring, 420–600 ms).</p>
+<h1>Motion design – two profiles</h1>
+<p class="s">Hover, click, tab. Compare Sober (≤240 ms, ease-out) and Expressive (spring, 420–600 ms).</p>
 <div class="grid">
- <div class="col sobre"><h2>Sobre</h2>
+ <div class="col sobre"><h2>Sober</h2>
   <button class="btn reveal" style="--i:0">Bouton</button>
   <div class="card reveal" style="--i:1">Carte 1</div>
   <div class="card reveal" style="--i:2">Carte 2</div>
   <div class="card reveal" style="--i:3">Carte 3</div>
-  <button class="replay">Rejouer l'entrée</button></div>
- <div class="col expr"><h2>Expressif</h2>
+  <button class="replay">Replay the entrance</button></div>
+ <div class="col expr"><h2>Expressive</h2>
   <button class="btn reveal" style="--i:0">Bouton</button>
   <div class="card reveal" style="--i:1">Carte 1</div>
   <div class="card reveal" style="--i:2">Carte 2</div>
   <div class="card reveal" style="--i:3">Carte 3</div>
-  <button class="replay">Rejouer l'entrée</button></div>
+  <button class="replay">Replay the entrance</button></div>
 </div>
 <script>
 const play=c=>{const r=[...c.querySelectorAll('.reveal')];r.forEach(e=>e.classList.remove('in'));void c.offsetWidth;requestAnimationFrame(()=>r.forEach(e=>e.classList.add('in')))};

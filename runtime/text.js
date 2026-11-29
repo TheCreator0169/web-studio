@@ -1,6 +1,6 @@
 /* web-studio runtime — text.js
- * data-split="chars" | "words" : découpe le texte en mots (masqués) et caractères animables.
- * Le texte d'origine reste accessible : le conteneur reçoit aria-label, les fragments sont aria-hidden. */
+ * data-split="chars" | "words" : splits the text into words (masked) and animatable characters.
+ * The original text stays accessible: the container gets aria-label, the fragments are aria-hidden. */
 export function initText(scope = document) {
   scope.querySelectorAll('[data-split]').forEach((el) => {
     if (el.__split || el.dataset.split === 'fill') return; el.__split = 1;

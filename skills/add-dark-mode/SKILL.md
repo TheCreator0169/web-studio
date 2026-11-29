@@ -1,34 +1,34 @@
 ---
 name: add-dark-mode
-description: Ajouter un mode sombre (ou clair) à un DESIGN.md qui n'en décrit qu'un, en dérivant la palette opposée rôle par rôle avec des contrastes calculés, puis mettre à jour le DESIGN.md, les tokens et le code (prefers-color-scheme + bouton de bascule optionnel). À utiliser quand l'utilisateur demande un dark mode, un thème clair, ou que la page doit suivre le thème du système.
+description: Add a dark (or light) mode to a DESIGN.md that describes only one, deriving the opposite palette role by role with computed contrasts, then update the DESIGN.md, the tokens and the code (prefers-color-scheme + optional toggle button). Use when the user asks for a dark mode, a light theme, or when the page must follow the system theme.
 ---
 
-# Ajouter un mode sombre à un DESIGN.md
+# Add a dark mode to a DESIGN.md
 
-But : un second jeu de couleurs **calculé, pas deviné**. Mêmes noms de tokens, mêmes rôles, mêmes composants : seules les valeurs de couleur changent. Les tailles, rayons, espacements et motion ne bougent pas.
+Goal: a second set of colors that is **computed, not guessed**. Same token names, same roles, same components: only the color values change. Sizes, radii, spacing and motion do not move.
 
-## 1. Cadrer
+## 1. Frame it
 
-- Lire le `DESIGN.md` : palette (section 2), Do's/Don'ts, ombres (section 6).
-- Demander seulement si absent : la bascule manuelle est-elle voulue (par défaut : suivre le système, `prefers-color-scheme`, et ajouter un bouton seulement sur demande) ?
+- Read the `DESIGN.md`: palette (section 2), Do's/Don'ts, shadows (section 6).
+- Ask only if absent: is a manual toggle wanted (default: follow the system, `prefers-color-scheme`, and add a button only on request)?
 
-## 2. Dériver la palette, rôle par rôle
+## 2. Derive the palette, role by role
 
-Ne jamais simplement inverser les couleurs. Procédure :
+Never simply invert the colors. Procedure:
 
-| Rôle | Règle de dérivation |
+| Role | Derivation rule |
 |---|---|
-| Fond | très sombre, teinte héritée du thème clair (teinte conservée, luminosité ≈ 6–10 %) ; jamais `#000` pur |
-| Surface | un cran plus claire que le fond (+4 à +6 % de luminosité) : en sombre, la profondeur vient de la clarté, pas de l'ombre |
-| Bordure | un cran plus claire que la surface |
-| Bordure de contrôle | assez claire pour **≥ 3:1** contre le fond |
-| Texte | clair, **≥ 12:1** contre le fond, un peu moins que le blanc pur |
-| Texte atténué | **≥ 4,5:1** contre le fond **et** contre la surface |
-| Accent | même teinte, plus claire et un peu moins saturée ; **≥ 4,5:1** s'il sert de texte, **≥ 3:1** s'il sert d'anneau ou de contour |
-| Texte sur accent | choisir clair ou foncé selon le contraste, **≥ 4,5:1** contre l'accent |
-| Aplats décoratifs | même teinte, luminosité réduite, rester distincts du fond |
+| Background | very dark, hue inherited from the light theme (hue kept, lightness ≈ 6–10 %); never pure `#000` |
+| Surface | one step lighter than the background (+4 to +6 % lightness): in dark mode, depth comes from lightness, not shadow |
+| Border | one step lighter than the surface |
+| Control border | light enough for **≥ 3:1** against the background |
+| Text | light, **≥ 12:1** against the background, slightly less than pure white |
+| Muted text | **≥ 4.5:1** against the background **and** against the surface |
+| Accent | same hue, lighter and slightly less saturated; **≥ 4.5:1** if used as text, **≥ 3:1** if used as a ring or outline |
+| Text on accent | pick light or dark by contrast, **≥ 4.5:1** against the accent |
+| Decorative flats | same hue, reduced lightness, stay distinct from the background |
 
-Calculer chaque contraste (WCAG) au lieu de l'estimer :
+Compute every contrast (WCAG) instead of estimating it:
 
 ```js
 const lin = c => (c /= 255) <= .03928 ? c / 12.92 : ((c + .055) / 1.055) ** 2.4;
@@ -36,30 +36,30 @@ const lum = h => { const [r, g, b] = h.match(/\w\w/g).map(x => lin(parseInt(x, 1
 const ratio = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return ((x + .05) / (y + .05)).toFixed(2); };
 ```
 
-Ajuster une valeur tant qu'un seuil n'est pas atteint ; garder le tableau final avec le contraste de chaque paire.
+Adjust a value until a threshold is met; keep the final table with each pair's contrast.
 
-## 3. Ombres et effets
+## 3. Shadows and effects
 
-- Ombre claire (ex. `rgba(brun,.18)`) : en sombre, la remplacer par une ombre plus dense (`rgba(0,0,0,.5)`) **et** compter sur la surface plus claire pour la profondeur.
-- Retirer toute valeur qui ne marche que sur fond clair (ex. soulignement ou anneau en couleur du fond).
-- Respecter les Don'ts : pas de glow ni de dégradé ajoutés « pour faire sombre ».
+- Light shadow (e.g. `rgba(brown,.18)`): in dark mode, replace it with a denser shadow (`rgba(0,0,0,.5)`) **and** rely on the lighter surface for depth.
+- Remove any value that only works on a light background (e.g. an underline or ring in the background color).
+- Respect the Don'ts: no glow or gradient added “to look dark”.
 
-## 4. Mettre à jour les fichiers
+## 4. Update the files
 
-1. **DESIGN.md** : section Palette en deux colonnes (clair / sombre) avec les contrastes ; une ligne dans l'ambiance ; une ligne dans le Guide de prompts.
-2. **tokens.css** (`export-design-tokens`) : un seul jeu de noms. Mettre le thème choisi par défaut sur `:root`, le second sous `@media (prefers-color-scheme: dark)` avec `:root:not([data-theme="light"])`, et un bloc `:root[data-theme="dark"]` si une bascule manuelle existe.
-3. **Code** : déclarer `color-scheme: light dark;` sur `:root` et `<meta name="color-scheme" content="light dark">` pour les contrôles natifs et la barre de défilement. Aucune couleur en dur ne doit rester dans les composants.
-4. **Bascule manuelle (seulement si demandée)** : un bouton réel, `aria-pressed`, valeur mémorisée dans `localStorage` entourée d'un `try/catch`, appliquée avant le premier affichage pour éviter le flash.
+1. **DESIGN.md**: Palette section in two columns (light / dark) with the contrasts; one line in the mood; one line in the Prompt guide.
+2. **tokens.css** (`export-design-tokens`): a single set of names. Put the chosen default theme on `:root`, the second under `@media (prefers-color-scheme: dark)` with `:root:not([data-theme="light"])`, and a `:root[data-theme="dark"]` block if a manual toggle exists.
+3. **Code**: declare `color-scheme: light dark;` on `:root` and `<meta name="color-scheme" content="light dark">` for native controls and the scrollbar. No hard-coded color may remain in components.
+4. **Manual toggle (only if requested)**: a real button, `aria-pressed`, value remembered in `localStorage` wrapped in a `try/catch`, applied before first paint to avoid a flash.
 
-## 5. Vérifier
+## 5. Check
 
-- [ ] Tous les contrastes du tableau atteignent leur seuil, calculés.
-- [ ] Rendu contrôlé dans le navigateur dans les **deux** thèmes (`resize_window` avec `colorScheme` light puis dark), à 375 px et à bureau.
-- [ ] Images, ombres, bordures et anneaux de focus restent visibles en sombre.
-- [ ] Aucune couleur en dur dans le code (recherche des hex hors blocs de tokens).
-- [ ] Le thème se change en direct quand le système bascule (si pas de bascule manuelle).
-- [ ] `review-design-md` relancé : verdict donné pour chaque thème.
+- [ ] All contrasts in the table reach their threshold, computed.
+- [ ] Rendering checked in the browser in **both** themes (`resize_window` with `colorScheme` light then dark), at 375 px and on desktop.
+- [ ] Images, shadows, borders and focus rings stay visible in dark mode.
+- [ ] No hard-coded color in the code (search for hex outside token blocks).
+- [ ] The theme changes live when the system switches (if there is no manual toggle).
+- [ ] `review-design-md` re-run: verdict given for each theme.
 
-## 6. Rapport
+## 6. Report
 
-Donner : le tableau clair / sombre avec contrastes, les fichiers modifiés, les paires qui ont dû être ajustées, et ce qui n'a pas été vérifié (vrai appareil, autres navigateurs).
+Give: the light / dark table with contrasts, the files modified, the pairs that had to be adjusted, and what was not checked (real device, other browsers).

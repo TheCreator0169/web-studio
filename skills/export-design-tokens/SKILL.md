@@ -1,52 +1,52 @@
 ---
 name: export-design-tokens
-description: Convertir un DESIGN.md en fichiers de tokens prêts à coder (tokens.css avec variables CSS, thème Tailwind, JSON de design tokens), avec le mode sombre et les breakpoints, puis vérifier que chaque valeur du DESIGN.md est bien exportée. À utiliser quand un DESIGN.md existe et qu'il faut passer au code, ou quand les tokens du code risquent de diverger du fichier.
+description: Convert a DESIGN.md into ready-to-code token files (tokens.css with CSS variables, Tailwind theme, design-token JSON), with dark mode and breakpoints, then check that every DESIGN.md value is actually exported. Use when a DESIGN.md exists and it is time to move to code, or when the code's tokens risk drifting from the file.
 ---
 
-# Exporter un DESIGN.md en tokens
+# Export a DESIGN.md as tokens
 
-But : une seule source de vérité. Le `DESIGN.md` décrit, `tokens.css` (ou le thème Tailwind, ou le JSON) en est la traduction fidèle, et le code n'utilise que ces tokens. S'inscrit entre `apply-design-md` (qui construit) et `review-design-md` (qui contrôle).
+Goal: a single source of truth. The `DESIGN.md` describes, `tokens.css` (or the Tailwind theme, or the JSON) is its faithful translation, and the code uses only those tokens. Sits between `apply-design-md` (which builds) and `review-design-md` (which checks).
 
-## 1. Choisir le format (demander seulement si le projet ne l'indique pas)
+## 1. Choose the format (ask only if the project does not indicate it)
 
-| Le projet utilise | Sortie |
+| The project uses | Output |
 |---|---|
-| CSS ou HTML simple | `tokens.css` (variables sur `:root`) |
-| Tailwind | `theme.extend` dans `tailwind.config` (v3) ou bloc `@theme` (v4), valeurs en variables CSS |
-| Design tokens partagés (Figma, Style Dictionary) | `tokens.json` |
+| Plain CSS or HTML | `tokens.css` (variables on `:root`) |
+| Tailwind | `theme.extend` in `tailwind.config` (v3) or an `@theme` block (v4), values as CSS variables |
+| Shared design tokens (Figma, Style Dictionary) | `tokens.json` |
 
-Par défaut : `tokens.css`, puis les autres sur demande.
+Default: `tokens.css`, then the others on request.
 
-## 2. Lire le DESIGN.md en entier
+## 2. Read the whole DESIGN.md
 
-Relever, section par section :
-- **Palette** : chaque ligne du tableau (rôle, token, hex). Garder les noms de token du fichier tels quels.
-- **Typographie** : familles, tailles, interlignes, graisses, et les valeurs différentes selon la largeur.
-- **Layout** : échelle d'espacement, largeur max, gouttière, rayons.
-- **Profondeur** : ombres.
-- **Composants** : valeurs répétées (padding de bouton, hauteur minimale, anneau de focus).
-- **Responsive** : breakpoints et valeurs qui changent.
-- **Motion** : durées, easings, distances, échelles, stagger.
+Collect, section by section:
+- **Palette**: every row of the table (role, token, hex). Keep the file's token names as they are.
+- **Typography**: families, sizes, line heights, weights, and the values that differ by width.
+- **Layout**: spacing scale, max width, gutter, radii.
+- **Depth**: shadows.
+- **Components**: repeated values (button padding, minimum height, focus ring).
+- **Responsive**: breakpoints and the values that change.
+- **Motion**: durations, easings, distances, scales, stagger.
 
-## 3. Règles de traduction
+## 3. Translation rules
 
-- Un nom de token = un rôle, jamais une valeur (`--accent`, pas `--teal`).
-- Nommage fixe : `--s1…` espacement, `--r1…` rayons, `--fs-*` / `--lh-*` tailles et interlignes, `--dur-*` durées, `--ease-*` courbes, `--shadow`, `--w-max`, `--tap`.
-- Les valeurs responsive vont dans un `@media (min-width: …)` qui **redéfinit les mêmes variables** sur `:root`. Le code ne change pas.
-- Mode sombre : si le DESIGN.md le décrit, un second jeu de couleurs sous `@media (prefers-color-scheme: dark)` et `:root[data-theme="dark"]`. Sinon ne rien inventer.
-- Mouvement réduit : inclure la règle `@media (prefers-reduced-motion: reduce)` qui ramène les durées à `.01ms`.
-- Aucune valeur n'est arrondie ni « améliorée » : on exporte ce qui est écrit. Une valeur manquante reste manquante et est listée.
-- Un contraste annoncé dans le DESIGN.md est recalculé ; un écart est signalé, pas corrigé en silence.
+- A token name = a role, never a value (`--accent`, not `--teal`).
+- Fixed naming: `--s1…` spacing, `--r1…` radii, `--fs-*` / `--lh-*` sizes and line heights, `--dur-*` durations, `--ease-*` curves, `--shadow`, `--w-max`, `--tap`.
+- Responsive values go in a `@media (min-width: …)` that **redefines the same variables** on `:root`. The code does not change.
+- Dark mode: if the DESIGN.md describes it, a second set of colors under `@media (prefers-color-scheme: dark)` and `:root[data-theme="dark"]`. Otherwise invent nothing.
+- Reduced motion: include the `@media (prefers-reduced-motion: reduce)` rule that brings durations down to `.01ms`.
+- No value is rounded or “improved”: export what is written. A missing value stays missing and is listed.
+- A contrast stated in the DESIGN.md is recomputed; a gap is flagged, not silently fixed.
 
-## 4. Vérifier l'export
+## 4. Check the export
 
-- [ ] Chaque couleur, taille, rayon, ombre, durée et easing du DESIGN.md existe dans les tokens, avec la même valeur.
-- [ ] Aucun token n'existe sans correspondance dans le DESIGN.md (liste des orphelins à donner).
-- [ ] Les valeurs responsive sont redéfinies au bon breakpoint.
-- [ ] Comparer les noms et valeurs de variables entre le fichier exporté et le code (script de 15 lignes : regex `--nom: valeur`, différence d'ensembles). Ignorer les variables posées en `style=""` par élément (ex. `--i` d'un stagger) : ce ne sont pas des tokens.
-- [ ] Le fichier se charge sans erreur (ouvrir une page qui l'utilise et lire `getComputedStyle(document.documentElement).getPropertyValue('--accent')`).
-- [ ] Le code existant utilise ces tokens ; sinon lister les valeurs en dur à remplacer (proposer `review-design-md`).
+- [ ] Every color, size, radius, shadow, duration and easing of the DESIGN.md exists in the tokens, with the same value.
+- [ ] No token exists without a match in the DESIGN.md (give the list of orphans).
+- [ ] Responsive values are redefined at the right breakpoint.
+- [ ] Compare variable names and values between the exported file and the code (15-line script: `--name: value` regex, set difference). Ignore variables set in `style=""` per element (e.g. a stagger's `--i`): they are not tokens.
+- [ ] The file loads without error (open a page that uses it and read `getComputedStyle(document.documentElement).getPropertyValue('--accent')`).
+- [ ] The existing code uses these tokens; otherwise list the hard-coded values to replace (suggest `review-design-md`).
 
-## 5. Rapport
+## 5. Report
 
-Donner : le format produit, le nombre de tokens exportés, les valeurs manquantes dans le DESIGN.md, les tokens orphelins, et ce qui n'a pas été vérifié.
+Give: the format produced, the number of tokens exported, the values missing from the DESIGN.md, the orphan tokens, and what was not checked.

@@ -1,63 +1,63 @@
 ---
 name: motion-design
-description: Définir et implémenter le motion design d'une interface web (durées, easings, entrées/sorties, micro-interactions, scroll, hover) et rédiger la section "Motion" d'un DESIGN.md. À utiliser quand on construit ou améliore une page, landing page ou composant et qu'on veut des animations cohérentes, sobres ou expressives, accessibles et performantes.
+description: Define and implement the motion design of a web interface (durations, easings, enter/exit, micro-interactions, scroll, hover) and write the "Motion" section of a DESIGN.md. Use when building or improving a page, landing page or component and wanting consistent animations, sober or expressive, accessible and performant.
 ---
 
 # Motion design
 
-Complète un `DESIGN.md` (format awesome-design-md, 9 sections, sans motion) avec une 10e section **Motion**, puis applique-la au code.
+Completes a `DESIGN.md` (awesome-design-md format, 9 sections, no motion) with a 10th **Motion** section, then applies it to the code.
 
-## Procédure
+## Procedure
 
-1. Lire le `DESIGN.md` du projet s'il existe (ambiance, composants). Sinon demander une marque de référence.
-2. Choisir un profil : **Sobre** (SaaS, outils, fintech : Linear, Stripe, Vercel) ou **Expressif** (créatif, média, luxe : Framer, Runway, Ferrari). Par défaut : Sobre.
-3. Écrire la section Motion (gabarit ci-dessous) dans le `DESIGN.md`.
-4. Implémenter avec des variables CSS, jamais des valeurs en dur dans les composants.
-5. Passer la checklist.
+1. Read the project's `DESIGN.md` if it exists (mood, components). Otherwise ask for a reference brand.
+2. Choose a profile: **Sober** (SaaS, tools, fintech: Linear, Stripe, Vercel) or **Expressive** (creative, media, luxury: Framer, Runway, Ferrari). Default: Sober.
+3. Write the Motion section (template below) in the `DESIGN.md`.
+4. Implement with CSS variables, never hard-coded values in components.
+5. Run the checklist.
 
 ## Tokens
 
 ```css
 :root {
-  /* durées */
-  --dur-instant: 80ms;   /* feedback pressé, toggle */
+  /* durations */
+  --dur-instant: 80ms;   /* press feedback, toggle */
   --dur-fast:    150ms;  /* hover, focus, tooltip */
-  --dur-base:    240ms;  /* menus, cartes, modales */
-  --dur-slow:    400ms;  /* entrées de section, page */
+  --dur-base:    240ms;  /* menus, cards, modals */
+  --dur-slow:    400ms;  /* section and page entrances */
   /* easings */
-  --ease-out:    cubic-bezier(.22, 1, .36, 1);   /* entrée : démarre vite, freine */
-  --ease-in:     cubic-bezier(.64, 0, .78, 0);   /* sortie */
-  --ease-inout:  cubic-bezier(.65, 0, .35, 1);   /* déplacement à l'écran */
-  --ease-spring: cubic-bezier(.34, 1.56, .64, 1);/* expressif seulement : léger rebond */
+  --ease-out:    cubic-bezier(.22, 1, .36, 1);   /* enter: starts fast, brakes */
+  --ease-in:     cubic-bezier(.64, 0, .78, 0);   /* exit */
+  --ease-inout:  cubic-bezier(.65, 0, .35, 1);   /* on-screen movement */
+  --ease-spring: cubic-bezier(.34, 1.56, .64, 1);/* expressive only: slight bounce */
 }
 ```
 
-| Profil | Durées | Easing dominant | Distance de translation | Stagger |
+| Profile | Durations | Dominant easing | Translation distance | Stagger |
 |---|---|---|---|---|
-| Sobre | 80–240 ms | ease-out | 4–8 px | 30 ms |
-| Expressif | 240–700 ms | ease-spring / ease-inout | 16–48 px, scale 0.9→1 | 60–90 ms |
+| Sober | 80–240 ms | ease-out | 4–8 px | 30 ms |
+| Expressive | 240–700 ms | ease-spring / ease-inout | 16–48 px, scale 0.9→1 | 60–90 ms |
 
-Règle : plus l'élément est grand ou loin, plus l'animation est longue. Une sortie est ~30 % plus courte que l'entrée.
+Rule: the bigger or farther the element, the longer the animation. An exit is ~30 % shorter than the entrance.
 
 ## Patterns
 
-- **Hover bouton/carte** : `transform: translateY(-1px)` ou scale 1.02 (expressif) + ombre, `--dur-fast`, ease-out.
-- **Press** : scale 0.97, `--dur-instant`.
-- **Focus** : anneau visible, transition `--dur-fast` (ne jamais le supprimer).
-- **Entrée au scroll** : opacity 0→1 + translateY, déclenchée par `IntersectionObserver`, une seule fois, stagger sur les listes.
-- **Modale / menu** : entrée opacity + scale .96→1 depuis son point d'ancrage (`transform-origin`), sortie plus rapide.
-- **Navigation / page** : fondu croisé court ; `view-transition` natif si dispo.
-- **Chargement** : skeleton avec shimmer lent (1.5 s), pas de spinner > 1 s sans texte.
-- **Nombres / graphiques** : compteur ou tracé sur `--dur-slow`, une fois.
+- **Button/card hover**: `transform: translateY(-1px)` or scale 1.02 (expressive) + shadow, `--dur-fast`, ease-out.
+- **Press**: scale 0.97, `--dur-instant`.
+- **Focus**: visible ring, `--dur-fast` transition (never remove it).
+- **Scroll entrance**: opacity 0→1 + translateY, triggered by `IntersectionObserver`, once only, stagger on lists.
+- **Modal / menu**: opacity + scale .96→1 entrance from its anchor point (`transform-origin`), faster exit.
+- **Navigation / page**: short cross-fade; native `view-transition` if available.
+- **Loading**: skeleton with a slow shimmer (1.5 s), no spinner > 1 s without text.
+- **Numbers / charts**: counter or draw over `--dur-slow`, once.
 
-## Règles non négociables
+## Non-negotiable rules
 
-- N'animer que `transform` et `opacity` (GPU). Jamais `width/height/top/left` ; pour une hauteur auto, utiliser `grid-template-rows: 0fr → 1fr`.
-- `@media (prefers-reduced-motion: reduce)` : supprimer translation/scale/parallaxe, garder des fondus ≤ 100 ms ou rien.
-- Pas d'animation infinie hors loaders ; jamais d'auto-play qui bloque la lecture.
-- Le motion explique un changement d'état ou guide l'œil ; sinon on l'enlève.
-- Pas de `transition: all`.
-- `will-change` seulement pendant l'animation, pas en permanence.
+- Animate only `transform` and `opacity` (GPU). Never `width/height/top/left`; for an auto height, use `grid-template-rows: 0fr → 1fr`.
+- `@media (prefers-reduced-motion: reduce)`: remove translation/scale/parallax, keep fades ≤ 100 ms or nothing.
+- No infinite animation outside loaders; never an auto-play that blocks reading.
+- Motion explains a state change or guides the eye; otherwise remove it.
+- No `transition: all`.
+- `will-change` only during the animation, not permanently.
 
 ```css
 @media (prefers-reduced-motion: reduce) {
@@ -70,27 +70,27 @@ Règle : plus l'élément est grand ou loin, plus l'animation est longue. Une so
 }
 ```
 
-## Gabarit : section 10 du DESIGN.md
+## Template: section 10 of the DESIGN.md
 
 ```md
 ## 10. Motion & Interaction
-- **Profil** : Sobre | Expressif — une phrase d'intention.
-- **Durées** : instant / fast / base / slow (valeurs).
-- **Easings** : out / in / in-out (+ spring) avec cubic-bezier.
-- **Hover / Press / Focus** : effet, durée, easing par composant.
-- **Entrées** : scroll reveal, stagger, distance.
-- **Transitions de page / modale** : comportement.
-- **Reduced motion** : ce qui est retiré, ce qui reste.
-- **À ne pas faire** : 3 interdits propres à la marque.
+- **Profile**: Sober | Expressive — one sentence of intent.
+- **Durations**: instant / fast / base / slow (values).
+- **Easings**: out / in / in-out (+ spring) with cubic-bezier.
+- **Hover / Press / Focus**: effect, duration, easing per component.
+- **Entrances**: scroll reveal, stagger, distance.
+- **Page / modal transitions**: behavior.
+- **Reduced motion**: what is removed, what stays.
+- **Don'ts**: 3 prohibitions specific to the brand.
 ```
 
-## Checklist avant de livrer
+## Checklist before delivering
 
-- [ ] Toutes les valeurs viennent des tokens.
-- [ ] Seuls transform/opacity sont animés.
-- [ ] `prefers-reduced-motion` géré et testé.
-- [ ] Focus clavier visible et animé sans retard.
-- [ ] Aucun layout shift pendant les animations.
-- [ ] Même profil sur toute la page.
+- [ ] All values come from the tokens.
+- [ ] Only transform/opacity are animated.
+- [ ] `prefers-reduced-motion` handled and tested.
+- [ ] Keyboard focus visible and animated without delay.
+- [ ] No layout shift during animations.
+- [ ] Same profile across the whole page.
 
-Démo des deux profils : `demo.html` dans ce dossier.
+Demo of the two profiles: `demo.html` in this folder.

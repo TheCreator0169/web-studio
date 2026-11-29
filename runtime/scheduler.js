@@ -1,9 +1,9 @@
 /* web-studio runtime — scheduler.js
  * Une seule boucle requestAnimationFrame pour toute la page.
- * - préférences (mouvement réduit, transparence réduite, pointeur fin) lues à la source
- * - suspension onglet caché
- * - gouverneur de temps de trame : dégrade la résolution des effets si la page rame
- * Aucune dépendance. */
+ * - preferences (reduced motion, reduced transparency, fine pointer) read at the source
+ * - suspension when the tab is hidden
+ * - frame-time governor: lowers effect resolution if the page stutters
+ * No dependencies. */
 const root = document.documentElement;
 const mq = (q) => (window.matchMedia ? matchMedia(q) : { matches: false, addEventListener() {} });
 const mqReduce = mq('(prefers-reduced-motion: reduce)');
@@ -11,7 +11,7 @@ const mqTransp = mq('(prefers-reduced-transparency: reduce)');
 const mqFine = mq('(hover: hover) and (pointer: fine)');
 const mqContrast = mq('(prefers-contrast: more)');
 
-/** Préférences vivantes. Les attributs data-ws-* servent aux tests et aux réglages manuels. */
+/** Live preferences. The data-ws-* attributes are used by tests and manual overrides. */
 export const prefs = {
   get reducedMotion() { return mqReduce.matches || root.hasAttribute('data-ws-reduce'); },
   get reducedTransparency() { return mqTransp.matches || root.hasAttribute('data-ws-opaque'); },
@@ -20,7 +20,7 @@ export const prefs = {
 };
 
 const listeners = new Set();
-/** Appelle cb quand une préférence change (média ou attribut de test). */
+/** Calls cb when a preference changes (media query or test attribute). */
 export function onPrefsChange(cb) { listeners.add(cb); return () => listeners.delete(cb); }
 const fire = () => { syncRoot(); listeners.forEach((cb) => cb(prefs)); };
 [mqReduce, mqTransp, mqContrast].forEach((m) => m.addEventListener && m.addEventListener('change', fire));
@@ -31,14 +31,14 @@ function syncRoot() {
 }
 syncRoot();
 
-/** Gouverneur : scale ∈ {1, .75, .5}; level 0..3 (3 = effets secondaires coupés). */
+/** Governor: scale ∈ {1, .75, .5}; level 0..3 (3 = secondary effects off). */
 export const budget = { scale: 1, level: 0, avg: 16.7, targetMs: 22 };
 export const stats = { frames: 0, running: false, avgDt: 0, maxDt: 0, subs: 0, since: 0 };
 
 const subs = new Map(); // fn -> {priority}
 let raf = 0, last = 0, slow = 0, fast = 0;
 
-/** Abonne fn(now, dt). priority 0 = essentiel, 1 = décoratif (coupé au niveau 3). */
+/** Subscribes fn(now, dt). priority 0 = essential, 1 = decorative (cut at level 3). */
 export function subscribe(fn, priority = 0) {
   subs.set(fn, { priority });
   stats.subs = subs.size;
@@ -64,14 +64,14 @@ function loop(now) {
 }
 document.addEventListener('visibilitychange', () => { if (document.hidden) { cancelAnimationFrame(raf); raf = 0; stats.running = false; } else ensure(); });
 
-/** Relevé de métriques pour les tests : window.__ws.metrics() */
+/** Metrics snapshot for tests: window.__ws.metrics() */
 export function metrics(reset = false) {
   const m = { frames: stats.frames, avgDt: +stats.avgDt.toFixed(2), maxDt: +stats.maxDt.toFixed(1), level: budget.level, scale: budget.scale, subs: stats.subs, running: stats.running };
   if (reset) { stats.frames = 0; stats.maxDt = 0; }
   return m;
 }
 
-/** IntersectionObserver partagé avec marge, pour savoir qui est visible. */
+/** Shared IntersectionObserver with margin, to know what is visible. */
 const vis = new Map();
 let io;
 export function observeVisible(el, cb, margin = '120px') {

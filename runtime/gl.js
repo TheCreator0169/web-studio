@@ -1,9 +1,9 @@
 /* web-studio runtime — gl.js
- * UN contexte WebGL partagé (hors DOM) dessine toutes les régions shader ; chaque région est un <canvas> 2D
- * posé dans son propre élément (position:absolute; inset:0). Avantages : pas de limite de contextes,
- * aucun décalage au défilement (le canvas défile avec la page), contraste mesurable (getImageData).
- * Verre réel : les panneaux [data-glass] de la région sont passés au shader en uniforms ; la réfraction,
- * le givrage et la compression de luminance (contraste garanti) sont calculés dans le shader. */
+ * ONE shared WebGL context (off-DOM) draws all shader regions; each region is a 2D <canvas>
+ * placed in its own element (position:absolute; inset:0). Benefits: no context limit,
+ * no offset while scrolling (the canvas scrolls with the page), measurable contrast (getImageData).
+ * Real glass: the region's [data-glass] panels are passed to the shader as uniforms; refraction,
+ * frosting and luminance compression (guaranteed contrast) are computed in the shader. */
 import { subscribe, budget, prefs, observeVisible, onPrefsChange } from './scheduler.js';
 import { COMMON, PRESETS } from './presets.js';
 
@@ -25,17 +25,17 @@ void main(){
   vec2 frag=gl_FragCoord.xy; vec2 uv=frag/uRes; vec3 col=scene(uv);
   for(int i=0;i<6;i++){
     if(float(i)>=uN) break;
-    vec4 r=uPanels[i]; vec2 hs=r.zw*.5; vec2 q=frag-(r.xy+hs); float rad=min(uPanelP[i].x,min(hs.x,hs.y)); // rayon borné : une pilule (999px) reste un SDF valide
+    vec4 r=uPanels[i]; vec2 hs=r.zw*.5; vec2 q=frag-(r.xy+hs); float rad=min(uPanelP[i].x,min(hs.x,hs.y)); // bounded radius: a pill (999px) remains a valid SDF
     float d=sdRR(q,hs,rad);
-    if(uPanelP[i].w>.5){                               // zone de texte plate : luminance bornée, bords fondus, sans réfraction
+    if(uPanelP[i].w>.5){                               // flat text zone: bounded luminance, soft edges, no refraction
       float m=smoothstep(uPanelP[i].w*.15,-uPanelP[i].w,d);
-      vec3 sm=vec3(0.); float rr=uPanelP[i].w*.28;       // lissage 3x3 : supprime les détails haute fréquence sous le texte
+      vec3 sm=vec3(0.); float rr=uPanelP[i].w*.28;       // 3x3 smoothing: removes high-frequency detail under the text
       for(int a=-1;a<=1;a++) for(int b=-1;b<=1;b++) sm+=scene((frag+vec2(float(a),float(b))*rr)/uRes);
       col=mix(col,fitLum(sm/9.,uPanelP[i].y,uPanelP[i].y>.1?uPanelP[i].z:min(uPanelP[i].z,.07)),m); // texte clair : plafond bas ; texte sombre : plancher haut
       continue;
     }
-    vec3 shade=col*(1.-exp(-max(d,0.)/(rad+10.))*.2);   // ombre portée douce
-    if(d<1.){                                             // 1 px de marge : le bord est anti-crénelé (couverture ci-dessous)
+    vec3 shade=col*(1.-exp(-max(d,0.)/(rad+10.))*.2);   // soft drop shadow
+    if(d<1.){                                             // 1 px margin: the edge is anti-aliased (coverage below)
       vec2 n=normalize(vec2(sdRR(q+vec2(2.,0.),hs,rad)-sdRR(q-vec2(2.,0.),hs,rad),sdRR(q+vec2(0.,2.),hs,rad)-sdRR(q-vec2(0.,2.),hs,rad))+1e-5);
       float edge=clamp(-d/max(uGlass.x*3.,1.),0.,1.);
       float bend=pow(1.-edge,2.)*uGlass.x;
@@ -48,8 +48,8 @@ void main(){
       #endif
       g=fitLum(g,uPanelP[i].y,uPanelP[i].z);
       float lit=dot(n,normalize(vec2(-.6,.8)))*.5+.5;
-      g+=smoothstep(3.,0.,-d)*(.18+.5*lit);          // liseré spéculaire (3 px au bord, hors zone de texte)
-      g+=smoothstep(16.,0.,-d)*.05*lit;              // lueur interne discrète
+      g+=smoothstep(3.,0.,-d)*(.18+.5*lit);          // specular rim (3 px at the edge, outside the text zone)
+      g+=smoothstep(16.,0.,-d)*.05*lit;              // subtle inner glow
       col=mix(shade,g,clamp(.5-d,0.,1.));
     } else col=shade;
   }
@@ -86,7 +86,7 @@ function program(name) {
   const o = { p, u, res: pr.res }; programs.set(name, o); return o;
 }
 
-/** Enregistre une région shader sur un élément. Options lues des attributs data-* et variables CSS --ws-*. */
+/** Registers a shader region on an element. Options are read from data-* attributes and --ws-* CSS variables. */
 export function shaderRegion(el, opts = {}) {
   if (el.__wsRegion) return el.__wsRegion;
   const name = opts.preset || el.dataset.shader || 'aurora';
@@ -99,7 +99,7 @@ export function shaderRegion(el, opts = {}) {
   if (!init()) { el.classList.add('ws-nogl'); return R; }
   const prog = program(name); if (!prog) { el.classList.add('ws-nogl'); return R; }
   R.prog = prog; regions.add(R);
-  // hors écran : après 4 s on libère le bitmap (1 px) ; il est redessiné au retour (dirty)
+  // off-screen: after 4 s the bitmap is released (1 px); it is redrawn on return (dirty)
   R.unVis = observeVisible(el, (v) => { R.visible = v; clearTimeout(R.rel); if (v) { R.dirty = true; ensure(); } else R.rel = setTimeout(() => { if (!R.visible) { canvas.width = canvas.height = 1; R.w = R.h = 0; } }, 4000); });
   const ro = new ResizeObserver(() => { R.dirty = true; ensure(); }); ro.observe(el); R.ro = ro;
   el.addEventListener('pointermove', (e) => { const r = el.getBoundingClientRect(); R.target = [(e.clientX - r.left) / r.width, 1 - (e.clientY - r.top) / r.height]; }, { passive: true });
@@ -139,7 +139,7 @@ function draw(R, now, still) {
   if (R.dirty) { R.cols = [col('--ws-c0', '#101820'), col('--ws-c1', '#2a4d69'), col('--ws-c2', '#4b86b4'), col('--ws-c3', '#adcbe3')]; R.speed = parseFloat(cssVar(el, '--ws-speed', '1')); R.scale = parseFloat(cssVar(el, '--ws-scale', '0')); R.inten = parseFloat(cssVar(el, '--ws-intensity', '1')); R.glassStrength = parseFloat(cssVar(el, '--ws-glass-refract', '26')); R.glassFrost = parseFloat(cssVar(el, '--ws-glass-frost', '10')); R.dirty = false; }
   gl.uniform2f(u.uRes, w, h);
   gl.uniform1f(u.uTime, still ? R.seed : R.seed + now / 1000);
-  const pin = R.pinEl ? parseFloat(R.pinEl.style.getPropertyValue('--p')) : NaN; // progression d'une scène épinglée / galerie parente
+  const pin = R.pinEl ? parseFloat(R.pinEl.style.getPropertyValue('--p')) : NaN; // progress of a pinned scene / parent gallery
   gl.uniform1f(u.uProg, Number.isNaN(pin) ? Math.max(0, Math.min(1, (vh - rect.top) / (vh + rect.height))) : pin);
   gl.uniform2f(u.uMouse, R.mouse[0], R.mouse[1]);
   gl.uniform3fv(u.uC0, R.cols[0]); gl.uniform3fv(u.uC1, R.cols[1]); gl.uniform3fv(u.uC2, R.cols[2]); gl.uniform3fv(u.uC3, R.cols[3]);
@@ -160,7 +160,7 @@ function draw(R, now, still) {
   R.w = w; R.h = h; R.glassCount = n; R.draws = (R.draws || 0) + 1;
 }
 
-/** Initialise toutes les régions [data-fx~="shader"] de la page. */
+/** Initializes all [data-fx~="shader"] regions of the page. */
 export function initShaders(scope = document) {
   scope.querySelectorAll('[data-fx~="shader"]').forEach((el) => shaderRegion(el));
 }

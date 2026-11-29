@@ -1,4 +1,4 @@
-// OKLCH -> sRGB (matrices de Björn Ottosson), contraste WCAG 2.1. Zéro dépendance.
+// OKLCH -> sRGB (Björn Ottosson's matrices), WCAG 2.1 contrast. Zero dependencies.
 const enc = (v) => { v = Math.min(1, Math.max(0, v)); return v <= .0031308 ? 12.92 * v : 1.055 * v ** (1 / 2.4) - .055; };
 const dec = (v) => v <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4;
 function lin([L, C, h]) {
@@ -7,7 +7,7 @@ function lin([L, C, h]) {
   return [4.0767416621 * l - 3.3077115913 * m + .2309699292 * s, -1.2684380046 * l + 2.6097574011 * m - .3413193965 * s, -.0041960863 * l - .7034186147 * m + 1.707614701 * s];
 }
 const inGamut = (v) => v.every((x) => x >= -.0005 && x <= 1.0005);
-/** Hex sRGB ; si la couleur sort du gamut, la chroma est réduite (la luminosité est conservée). */
+/** sRGB hex; if the color falls outside the gamut, chroma is reduced (lightness is kept). */
 export function hex(c) {
   let [L, C, h] = c, v = lin([L, C, h]);
   if (!inGamut(v)) { let lo = 0, hi = C; for (let i = 0; i < 24; i++) { const mid = (lo + hi) / 2; inGamut(lin([L, mid, h])) ? lo = mid : hi = mid; } v = lin([L, lo, h]); }

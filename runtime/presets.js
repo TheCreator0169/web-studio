@@ -1,8 +1,8 @@
 /* web-studio runtime — presets.js
- * Chaque preset fournit `vec3 scene(vec2 uv)` (uv 0..1 sur la région). Le verre réel (gl.js) appelle scene()
- * plusieurs fois avec des coordonnées déplacées : la fonction doit donc rester pure et sans état.
- * Uniforms : uRes, uTime, uProg (progression au scroll 0..1), uMouse (uv), uC0..uC3 (couleurs du thème),
- * uP = (vitesse, échelle, intensité, graine). Code GLSL ES 1.00 (WebGL1) : boucles à bornes constantes. */
+ * Each preset provides `vec3 scene(vec2 uv)` (uv 0..1 over the region). The real glass (gl.js) calls scene()
+ * several times with shifted coordinates: the function must therefore stay pure and stateless.
+ * Uniforms : uRes, uTime, uProg (scroll progress 0..1), uMouse (uv), uC0..uC3 (theme colors),
+ * uP = (speed, scale, intensity, seed). GLSL ES 1.00 code (WebGL1): loops with constant bounds. */
 export const COMMON = /* glsl */ `
 float hash(vec2 p){ p=fract(p*vec2(123.34,456.21)); p+=dot(p,p+45.32); return fract(p.x*p.y); }
 float vnoise(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f);
@@ -12,7 +12,7 @@ vec2 aspect(vec2 uv){ return (uv-.5)*vec2(uRes.x/uRes.y,1.); }
 `;
 
 export const PRESETS = {
-  /** Aurore : bruit fractal déformé, quatre couleurs, dérive lente. */
+  /** Aurora: warped fractal noise, four colors, slow drift. */
   aurora: { res: 0.6, glsl: /* glsl */ `
 vec3 scene(vec2 uv){
   vec2 p=aspect(uv)*(1.2+uP.y)+uP.w; float t=uTime*.06*uP.x;
@@ -23,7 +23,7 @@ vec3 scene(vec2 uv){
   return c*(.85+.3*uP.z*r);
 }` },
 
-  /** Dégradé maillé : trois nappes de couleur qui se croisent. Très léger. */
+  /** Mesh gradient: three crossing color sheets. Very light. */
   mesh: { res: 0.5, glsl: /* glsl */ `
 vec3 scene(vec2 uv){
   vec2 p=aspect(uv); float t=uTime*.25*uP.x+uProg; float s=.6+uP.y*.4;
@@ -35,7 +35,7 @@ vec3 scene(vec2 uv){
   return c;
 }` },
 
-  /** Liquide : métaballs avec bandes d'iso-valeurs et reflet. */
+  /** Liquid: metaballs with iso-value bands and a highlight. */
   liquid: { res: 0.6, glsl: /* glsl */ `
 float field(vec2 p,float t){
   float f=0.;
@@ -53,7 +53,7 @@ vec3 scene(vec2 uv){
   return c;
 }` },
 
-  /** Ondes : anneaux d'interférence qui suivent le pointeur. */
+  /** Ripples: interference rings that follow the pointer. */
   ripples: { res: 0.6, glsl: /* glsl */ `
 vec3 scene(vec2 uv){
   vec2 p=aspect(uv), m=aspect(uMouse); float t=uTime*.8*uP.x; float d=length(p-m);
@@ -66,7 +66,7 @@ vec3 scene(vec2 uv){
   return c;
 }` },
 
-  /** Tramage : dégradé animé quantifié en deux tons (esthétique pixel / risographie). */
+  /** Dither: animated gradient quantized to two tones (pixel / risograph look). */
   dither: { res: 1.0, glsl: /* glsl */ `
 vec3 scene(vec2 uv){
   float cell=3.+uP.y*2.; vec2 g=floor(uv*uRes/cell); vec2 uc=(g*cell+cell*.5)/uRes;
@@ -77,7 +77,7 @@ vec3 scene(vec2 uv){
   return mix(uC0,uC1,bit)+uC2*step(.985,hash(g+floor(t*3.)))*.8;
 }` },
 
-  /** Blobs 3D : métaballs raymarchées avec Fresnel et reflet spéculaire. Coûteux : résolution réduite. */
+  /** 3D blobs: raymarched metaballs with Fresnel and specular highlight. Costly: reduced resolution. */
   blobs3d: { res: 0.75, fastGlass: true, glsl: /* glsl */ `
 float smin(float a,float b,float k){ float h=max(k-abs(a-b),0.)/k; return min(a,b)-h*h*k*.25; }
 float mapB(vec3 p,float t){
@@ -95,7 +95,7 @@ vec3 scene(vec2 uv){
   float d=0.; float hit=0.; float hmin=1e3; vec3 pos=ro;
   for(int i=0;i<44;i++){ pos=ro+rd*d; float h=mapB(pos,t); hmin=min(hmin,h); if(h<.003){ hit=1.; break; } d+=h; if(d>8.) break; }
   vec3 bg=mix(uC0,uC1,smoothstep(-.8,.8,p.y+.2*sin(p.x*2.+t)));
-  float halo=smoothstep(.22,0.,hmin)*(1.-hit)*.35;      // lueur douce autour des blobs (aussi un bord sans crénelage)
+  float halo=smoothstep(.22,0.,hmin)*(1.-hit)*.35;      // soft glow around the blobs (also an alias-free edge)
   if(hit<.5){ vec3 rim=uC2*.9+mix(uC2,uC3,.5)*.8; return mix(bg+uC2*halo,rim,smoothstep(.025,.003,hmin)); } // couverture partielle au bord : pas de saut
   vec3 n=nrmB(pos,t), l=normalize(vec3(-.5,.8,-.6));
   float dif=max(dot(n,l),0.), fre=pow(1.-max(dot(n,-rd),0.),3.);
@@ -103,7 +103,7 @@ vec3 scene(vec2 uv){
   return c;
 }` },
 
-  /** Voronoï : cellules mouvantes à arêtes lumineuses. */
+  /** Voronoi: moving cells with glowing edges. */
   voronoi: { res: 0.6, glsl: /* glsl */ `
 vec3 scene(vec2 uv){
   vec2 p=aspect(uv)*(3.+uP.y*2.); float t=uTime*.3*uP.x+uProg*2.;

@@ -1,52 +1,52 @@
 # AUDIT — web-studio
 
-Synthèse des quatre agents (recherche, design/UI, UX/a11y/perf, format du plugin) + des limites repérées pendant la construction.
-Rapports complets : `agent-research.md`, `agent-design.md`, `agent-ux.md` (le format du plugin est résumé plus bas).
+Summary of the four agents (research, design/UI, UX/a11y/perf, plugin format) + the limits spotted during construction.
+Full reports: `agent-research.md`, `agent-design.md`, `agent-ux.md` (the plugin format is summarized below).
 
-## A. Limites de l'existant (les 12 vitrines, visual-effects, create-website)
-| Gravité | Limite | Décision |
+## A. Limits of what existed (the 12 showcases, visual-effects, create-website)
+| Severity | Limit | Decision |
 |---|---|---|
-| Bloquant | Les 12 vitrines partagent un squelette unique (nav → héros panneau → 3 cartes → 3 items → contact) ; la consigne « garder la structure de la vitrine » le fige | Remplacer par des **sections composables** et 12 structures de page |
-| Bloquant | Le « verre » = teinte 80–90 % sur aurore presque noire : c'est une carte opaque | **Verre réel dans le shader** (réfraction + givrage + liseré), contraste garanti par compression de luminance, repli CSS translucide |
-| Bloquant | Aucune vraie image, que des aplats « Titre à remplacer » | Visuels **génératifs** (shaders, SVG, motifs) + emplacements d'image explicites |
-| Bloquant | Polices système (`system-ui` pour 9 styles sur 12) | Piles système soignées + alternative OFL auto-hébergeable documentée |
-| Bloquant | Aucune animation liée au scroll ; parallaxe interdite par les styles | Moteur de scroll : pin, galerie horizontale, révélations, marquee à vélocité, texte qui se remplit, pile de cartes |
-| Important | Contraste « pire cas » calculé depuis les hex des tokens, pas les pixels | **Échantillonnage de pixels** (`getImageData` sur le canvas de région) |
-| Important | Mouvement réduit seulement simulé par une classe | Tester aussi la vraie média-query (voir `agent-ux.md`, limites d'émulation à dire honnêtement) |
-| Important | Pas de pause clavier/tactile (WCAG 2.2.2) | Bouton « Pause des animations » fourni par le runtime |
-| Important | Une boucle rAF par effet ; un contexte WebGL par page de 2+ effets ; pas de plafond de pixels ni de `webglcontextlost` | Planificateur unique, **un contexte partagé**, plafond 1,3 Mpx, gestion de perte de contexte |
-| Important | Si le JS plante après `.js`, tous les `.reveal` restent à `opacity:0` | `.ws-js` posée seulement après init réussie, retirée en cas d'erreur |
-| Important | Tests passant à vide (effet hors écran, iframe masqué) | Chaque test a une **précondition prouvée** et un témoin négatif |
-| Important | Carrousel 3D en boucle automatique, répète les cartes dessous ; maquettes en barres grises | Carrousel piloté par le scroll/pointeur ; maquettes remplacées par des scènes SVG/shader |
-| Important | Règles contradictoires (« pas de dégradés » vs aurore ; « 3 animés max » vs page à 4) | Un **budget de performance** à la place des règles ad hoc |
-| Mineur | Générateur et adaptation = remplacements de chaînes exactes, fragiles | Nouveau générateur par données (thème + structure + recettes + graine) |
-| Mineur | CSS mort livré, valeurs en dur, grain plein écran fixe, majuscules espacées illisibles, questionnaire en 4 temps | Nettoyage dans le générateur ; questionnaire réduit |
-| Mineur | Skills homonymes entre `~/.claude/skills` et le plugin | Voir section D |
+| Blocking | The 12 showcases share a single skeleton (nav → panel hero → 3 cards → 3 items → contact); the instruction “keep the showcase's structure” freezes it | Replace with **composable sections** and 12 page structures |
+| Blocking | The “glass” = an 80–90 % tint over a nearly black aurora: it is an opaque card | **Real glass in the shader** (refraction + frosting + rim), contrast guaranteed by luminance compression, translucent CSS fallback |
+| Blocking | No real image, only “Title to replace” flats | **Generative** visuals (shaders, SVG, patterns) + explicit image slots |
+| Blocking | System fonts (`system-ui` for 9 styles out of 12) | Carefully chosen system stacks + a documented self-hostable OFL alternative |
+| Blocking | No scroll-linked animation; parallax forbidden by the styles | Scroll engine: pin, horizontal gallery, reveals, velocity marquee, filling text, card stack |
+| Important | “Worst-case” contrast computed from the tokens' hex values, not the pixels | **Pixel sampling** (`getImageData` on the region canvas) |
+| Important | Reduced motion only simulated by a class | Also test the real media query (see `agent-ux.md`, emulation limits to state honestly) |
+| Important | No keyboard/touch pause (WCAG 2.2.2) | “Pause animations” button provided by the runtime |
+| Important | One rAF loop per effect; one WebGL context per page with 2+ effects; no pixel cap or `webglcontextlost` | Single scheduler, **one shared context**, 1.3 Mpx cap, context-loss handling |
+| Important | If the JS crashes after `.js`, every `.reveal` stays at `opacity:0` | `.ws-js` set only after a successful init, removed on error |
+| Important | Tests passing vacuously (off-screen effect, hidden iframe) | Each test has a **proven precondition** and a negative control |
+| Important | 3D carousel on automatic loop, repeats the cards below; gray-bar mockups | Carousel driven by scroll/pointer; mockups replaced by SVG/shader scenes |
+| Important | Contradictory rules (“no gradients” vs aurora; “3 animated max” vs a 4-effect page) | A **performance budget** in place of ad hoc rules |
+| Minor | Generator and adaptation = exact string replacements, fragile | New data-driven generator (theme + structure + recipes + seed) |
+| Minor | Dead CSS shipped, hard-coded values, fixed full-screen grain, unreadable spaced capitals, 4-step questionnaire | Cleanup in the generator; shorter questionnaire |
+| Minor | Homonymous skills between `~/.claude/skills` and the plugin | See section D |
 
-## B. Techniques retenues (recherche) — support « vérifié » seulement
-Source des versions : api.webstatus.dev (à recouper sur caniuse avant publication).
-1. `animation-timeline: view()/scroll()` — Chrome 115, Firefox 159, Safari 26 (vérifié) ; repli IntersectionObserver.
-2. `position: sticky` + scroll-snap pour pin / galerie ; sur mobile repli natif.
-3. `backdrop-filter` (Baseline 2024) pour le repli du verre ; réfraction SVG `backdrop-filter:url()` = Chromium seulement, jamais requise.
-4. Un canvas WebGL1, résolution réduite, pause hors écran, repli CSS.
-5. Gouverneur de temps de trame, `prefers-reduced-motion`, `prefers-contrast`, `prefers-reduced-transparency`.
-6. Pointeur (projecteur, tilt, magnétique) seulement avec `(hover:hover) and (pointer:fine)` et sans mouvement réduit.
-7. Socle CSS : `text-wrap:balance`, `light-dark()`, `color-mix()`, `:has()`, container queries, `svh`, `@starting-style`, popover (vérifiés).
-8. Options : View Transitions (inter-documents sans Firefox), lissage du scroll maison désactivé par défaut.
-**À couper** : WebGPU (pas de donnée Firefox), curseur système remplacé, un canvas WebGL par carte, détournement du scroll, dépendance à `@supports` pour `backdrop-filter:url()`, copie de Lenis.
-**NON VÉRIFIÉ** (ne pas affirmer) : support de `@property` et `oklch()` (404 pendant la recherche — utilisés avec repli), Safari pour la réfraction SVG, limite exacte de contextes WebGL, tendances Awwwards.
+## B. Techniques retained (research) — “verified” support only
+Source of versions: api.webstatus.dev (cross-check on caniuse before publishing).
+1. `animation-timeline: view()/scroll()` — Chrome 115, Firefox 159, Safari 26 (verified); IntersectionObserver fallback.
+2. `position: sticky` + scroll-snap for pin / gallery; native fallback on mobile.
+3. `backdrop-filter` (Baseline 2024) for the glass fallback; SVG refraction `backdrop-filter:url()` = Chromium only, never required.
+4. One WebGL1 canvas, reduced resolution, off-screen pause, CSS fallback.
+5. Frame-time governor, `prefers-reduced-motion`, `prefers-contrast`, `prefers-reduced-transparency`.
+6. Pointer (spotlight, tilt, magnetic) only with `(hover:hover) and (pointer:fine)` and without reduced motion.
+7. CSS foundation: `text-wrap:balance`, `light-dark()`, `color-mix()`, `:has()`, container queries, `svh`, `@starting-style`, popover (verified).
+8. Options: View Transitions (cross-document without Firefox), in-house scroll smoothing disabled by default.
+**To cut**: WebGPU (no Firefox data), replaced system cursor, one WebGL canvas per card, scroll hijacking, reliance on `@supports` for `backdrop-filter:url()`, a copy of Lenis.
+**NOT VERIFIED** (do not claim): support for `@property` and `oklch()` (404 during research — used with fallback), Safari for SVG refraction, exact WebGL context limit, Awwwards trends.
 
 ## C. Budgets (UX/a11y/perf)
-1 contexte WebGL ; ≤ 3 canvas ; ≤ 4 Mpx (2,1 sur mobile) ; DPR ≤ 2 (1,5 mobile, 1,5 pour les shaders) ; trame moyenne ≤ 17,5 ms, p95 ≤ 25 ms, pire cas ≤ 50 ms (valeurs de départ à calibrer) ; JS runtime ≤ 20 Ko gzip ; CLS ≤ 0,05.
-Règles : scène épinglée → contenu empilé en mouvement réduit et sans JS ; galerie horizontale → `overflow-x:auto` + snap en mouvement réduit ; texte sur verre/shader = contraste mesuré en pixels ; bouton de pause visible ; cibles ≥ 44 px ; ordre DOM = ordre de lecture.
+1 WebGL context; ≤ 3 canvases; ≤ 4 Mpx (2.1 on mobile); DPR ≤ 2 (1.5 mobile, 1.5 for shaders); mean frame ≤ 17.5 ms, p95 ≤ 25 ms, worst case ≤ 50 ms (starting values to calibrate); runtime JS ≤ 20 KB gzip; CLS ≤ 0.05.
+Rules: pinned scene → stacked content with reduced motion and without JS; horizontal gallery → `overflow-x:auto` + snap with reduced motion; text on glass/shader = contrast measured on pixels; visible pause button; targets ≥ 44 px; DOM order = reading order.
 
-## D. Plugin (format vérifié dans la doc officielle + plugins installés)
-- `.claude-plugin/plugin.json` (seul `name` obligatoire), `.claude-plugin/marketplace.json` (`source: "./"`), `skills/<nom>/SKILL.md`, `agents/<nom>.md`, assets librement nommés.
-- Référencer les fichiers : `${CLAUDE_SKILL_DIR}` (skill) et `${CLAUDE_PLUGIN_ROOT}` (plugin) — à écrire dans le texte du SKILL.md ; à **tester** avec `claude --plugin-dir` avant publication.
-- Validation : `claude plugin validate ./web-studio --strict` (non exécutée ici).
-- Skills homonymes : un skill personnel `~/.claude/skills/x` et `web-studio:x` se chargent tous les deux → **le plugin est canonique** ; supprimer les originaux de `~/.claude/skills/` une fois le plugin installé (à faire par l'utilisateur).
-- `version` seulement dans `plugin.json`. Ne jamais renommer `name` après publication.
+## D. Plugin (format verified in the official docs + installed plugins)
+- `.claude-plugin/plugin.json` (only `name` required), `.claude-plugin/marketplace.json` (`source: "./"`), `skills/<name>/SKILL.md`, `agents/<name>.md`, freely named assets.
+- Referencing files: `${CLAUDE_SKILL_DIR}` (skill) and `${CLAUDE_PLUGIN_ROOT}` (plugin) — to be written in the SKILL.md text; to **test** with `claude --plugin-dir` before publishing.
+- Validation: `claude plugin validate ./web-studio --strict` (not run here).
+- Homonymous skills: a personal skill `~/.claude/skills/x` and `web-studio:x` both load → **the plugin is canonical**; delete the originals from `~/.claude/skills/` once the plugin is installed (to be done by the user).
+- `version` only in `plugin.json`. Never rename `name` after publishing.
 
-## E. Statut
-- [x] Agents terminés, synthèse écrite.
-- Prochaine étape : voir `ROADMAP.md`.
+## E. Status
+- [x] Agents finished, summary written.
+- Next step: see `ROADMAP.md`.

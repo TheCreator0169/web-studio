@@ -1,4 +1,4 @@
-// Génère .claude-plugin/icon.png (1024×1024) : blobs fusionnés + panneau de verre. Code original, aucune dépendance.
+// Generates .claude-plugin/icon.png (1024×1024): merged blobs + a glass panel. Original code, no dependencies.
 // node tests/make-icon.mjs
 import { writeFileSync, mkdirSync } from 'node:fs';
 import { deflateSync } from 'node:zlib';
@@ -10,10 +10,10 @@ const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), mix = (a, b, t) 
 const mixc = (a, b, t) => [mix(a[0], b[0], t), mix(a[1], b[1], t), mix(a[2], b[2], t)];
 const smin = (a, b, k) => { const h = Math.max(k - Math.abs(a - b), 0) / k; return Math.min(a, b) - h * h * k * .25; };
 const rr = (x, y, cx, cy, hw, hh, r) => { const qx = Math.abs(x - cx) - hw + r, qy = Math.abs(y - cy) - hh + r; return Math.min(Math.max(qx, qy), 0) + Math.hypot(Math.max(qx, 0), Math.max(qy, 0)) - r; };
-const cov = (d) => clamp(.5 - d); // couverture d'un bord (d en px, <0 = dedans)
+const cov = (d) => clamp(.5 - d); // edge coverage (d in px, <0 = inside)
 
 function shade(x, y) {
-  let c = mixc([13, 11, 18], [30, 21, 40], y / N); // fond
+  let c = mixc([13, 11, 18], [30, 21, 40], y / N); // background
   const d1 = Math.hypot(x - 380, y - 400) - 250, d2 = Math.hypot(x - 660, y - 600) - 190, d3 = Math.hypot(x - 700, y - 330) - 120;
   const f = smin(smin(d1, d2, 150), d3, 120);
   if (f < 1) {
@@ -22,14 +22,14 @@ function shade(x, y) {
     b = mixc(b, [255, 244, 214], Math.pow(lit, 3) * .55);
     c = mixc(c, b, cov(f));
   }
-  // panneau de verre : voile givré + liseré
+  // glass panel: frosted veil + rim
   const p = rr(x, y, 512, 760, 330, 150, 80);
   if (p < 1) {
     const a = cov(p), fr = mixc(c, [255, 255, 255], .16);
     c = mixc(c, [fr[0] * .8 + 20, fr[1] * .8 + 18, fr[2] * .8 + 24], a);
     const rim = clamp(1 - Math.abs(p + 3) / 3) * (.35 + .5 * clamp(((512 - x) + (760 - y)) / 500 + .5));
     c = mixc(c, [255, 255, 255], rim);
-    for (const [bx, bw] of [[0, 330], [0, 220]]) { // deux lignes de texte
+    for (const [bx, bw] of [[0, 330], [0, 220]]) { // two lines of text
       const by = bx === 0 && bw === 330 ? 725 : 790, d = rr(x, y, 300 + bw / 2, by, bw / 2, 13, 13);
       c = mixc(c, [255, 255, 255], cov(d) * .88 * a);
     }
@@ -53,4 +53,4 @@ const chunk = (type, data) => { const t = Buffer.from(type), len = Buffer.alloc(
 const ihdr = Buffer.alloc(13); ihdr.writeUInt32BE(N, 0); ihdr.writeUInt32BE(N, 4); ihdr[8] = 8; ihdr[9] = 6;
 mkdirSync(dirname(OUT), { recursive: true });
 writeFileSync(OUT, Buffer.concat([Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]), chunk('IHDR', ihdr), chunk('IDAT', deflateSync(raw, { level: 9 })), chunk('IEND', Buffer.alloc(0))]));
-console.log('icône →', OUT);
+console.log('icon →', OUT);

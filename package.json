@@ -1,10 +1,10 @@
 {
   "name": "web-studio",
-  "version": "0.1.1",
+  "version": "0.2.0",
   "private": true,
   "type": "module",
   "license": "MIT",
-  "description": "Générateur de sites web uniques (plugin Claude Code). Zéro dépendance.",
+  "description": "Generator of unique websites (Claude Code plugin). Zero dependencies.",
   "scripts": { "test": "node tests/run.mjs", "validate": "node generator/validate.mjs", "build": "node generator/build.mjs" },
   "engines": { "node": ">=18" }
 }
